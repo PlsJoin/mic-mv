@@ -8,24 +8,14 @@
 </head>
 <body>
 <div id="app">
-  <header id="topbar">
-    <div class="tb-left">
-      <a href="index.html" style="color:#999;text-decoration:none;font-size:12px">← ホーム</a>
-      <span id="logo">VIDEO EDITOR</span>
-      <span class="ver">v0.4</span>
-      <span id="exportLog"></span>
-    </div>
-    <div class="tb-right">
-      <select id="sizeSel" class="inp" style="width:210px">
-        <option value="1080x1920">縦 1080×1920（ショート）</option>
-        <option value="1920x1080">横 1920×1080</option>
-        <option value="720x1280">縦 720×1280</option>
-      </select>
-      <button class="btn primary" id="exportBtn">MP4で書き出す</button>
-    </div>
-  </header>
-
   <div id="main">
+    <div id="rail">
+      <div class="rail-mark"></div>
+      <a class="rail-btn" href="index.html">ホーム</a>
+      <button class="rail-btn primary" id="exportBtn">書き出し</button>
+      <div class="rail-ver">v0.5</div>
+    </div>
+
     <div id="side">
       <div id="tabs">
         <button class="tab active" data-panel="media">素材</button>
@@ -54,6 +44,18 @@
         <button class="btn" id="packLinesBtn" style="width:100%;margin-top:6px">セリフを順番に並べ直す</button>
         <div id="lineList"></div>
       </div>
+
+      <div id="sideFoot">
+        <div class="row" style="margin:0">
+          <label class="lbl">サイズ</label>
+          <select id="sizeSel" class="inp" style="flex:1">
+            <option value="1080x1920">縦 1080×1920（ショート）</option>
+            <option value="1920x1080">横 1920×1080</option>
+            <option value="720x1280">縦 720×1280</option>
+          </select>
+        </div>
+        <div id="exportLog"></div>
+      </div>
     </div>
 
     <div id="center">
@@ -68,7 +70,9 @@
         <div id="propsBody"><div class="hint">クリップかセリフを選んでください</div></div>
       </div>
     </div>
-    <div id="bottom">
+  </div>
+
+  <div id="bottom">
     <div id="transport">
       <button class="btn" id="toStartBtn">|◀</button>
       <button class="btn primary" id="playBtn" style="min-width:76px">再生</button>
@@ -82,7 +86,6 @@
       <div class="track-label">声</div>
       <div class="track" id="audioTrack"></div>
       <div id="playhead"></div>
-    </div>
     </div>
   </div>
 </div>

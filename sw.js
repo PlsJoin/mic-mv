@@ -1,4 +1,4 @@
-const CACHE = "video-editor-v5";
+const CACHE = "video-editor-v6";
 const ASSETS = ["./", "./index.html", "./edit.html", "./style.css", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
