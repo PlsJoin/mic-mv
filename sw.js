@@ -1,4 +1,4 @@
-const CACHE = "video-editor-v2";
+const CACHE = "video-editor-v3";
 const ASSETS = ["./", "./index.html", "./edit.html", "./style.css", "./app.js", "./manifest.json"];
 
 self.addEventListener("install", (e) => {
@@ -9,8 +9,14 @@ self.addEventListener("activate", (e) => {
 });
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
-  if (e.request.mode === "navigate") {
-    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+  const url = new URL(e.request.url);
+  const isCode = e.request.mode === "navigate" || /\.(css|js|html|json)$/.test(url.pathname);
+  if (isCode) {
+    e.respondWith(fetch(e.request).then((r) => {
+      const copy = r.clone();
+      caches.open(CACHE).then((c) => c.put(e.request, copy));
+      return r;
+    }).catch(() => caches.match(e.request)));
     return;
   }
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));

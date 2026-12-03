@@ -29,7 +29,7 @@ body {
 
 #main { flex: 1; display: flex; min-height: 0; }
 
-#side { width: 272px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; flex-shrink: 0; }
+#side { order: 1; width: 272px; background: var(--panel); border-right: 1px solid var(--line); overflow-y: auto; flex-shrink: 0; }
 #tabs { display: flex; border-bottom: 1px solid var(--line); }
 .tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: var(--mut); font-size: 12px; letter-spacing: .06em; padding: 11px 0; cursor: pointer; }
 .tab:hover { color: #ddd; }
@@ -63,12 +63,12 @@ textarea.inp { resize: vertical; }
 .line-item .tx { line-height: 1.6; word-break: break-all; }
 .line-item .meta { color: var(--mut); font-size: 11px; margin-top: 4px; display: flex; justify-content: space-between; font-variant-numeric: tabular-nums; }
 
-#stage { flex: 1; position: relative; background: #000; display: flex; align-items: center; justify-content: center; min-width: 0; }
+#stage { order: 3; flex: 1; position: relative; background: #000; display: flex; align-items: center; justify-content: center; min-width: 0; }
 #preview { max-width: 100%; max-height: 100%; display: none; }
 #subtitle { position: absolute; left: 0; right: 0; bottom: 8%; text-align: center; font-size: 22px; font-weight: 700; color: #fff; text-shadow: 0 0 4px #000, 0 0 8px #000; padding: 0 24px; pointer-events: none; }
 #noVideo { color: #555; font-size: 12px; letter-spacing: .06em; }
 
-#props { width: 248px; background: var(--panel); border-left: 1px solid var(--line); padding: 16px; overflow-y: auto; flex-shrink: 0; }
+#props { order: 2; width: 248px; background: var(--panel); border-right: 1px solid var(--line); padding: 16px; overflow-y: auto; flex-shrink: 0; }
 #props input[type=range] { width: 100%; accent-color: var(--acc); }
 .prop-row { margin-bottom: 16px; line-height: 1.6; }
 .prop-row .v { color: var(--acc); font-weight: 700; font-variant-numeric: tabular-nums; }
