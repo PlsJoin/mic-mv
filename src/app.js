@@ -359,9 +359,9 @@ async function doExport() {
   }
 }
 
-document.querySelectorAll(".rail-btn").forEach((b) => {
+document.querySelectorAll(".tab").forEach((b) => {
   b.addEventListener("click", () => {
-    document.querySelectorAll(".rail-btn").forEach((x) => x.classList.remove("active"));
+    document.querySelectorAll(".tab").forEach((x) => x.classList.remove("active"));
     document.querySelectorAll("#side .panel").forEach((x) => x.classList.remove("active"));
     b.classList.add("active");
     $("panel-" + b.dataset.panel).classList.add("active");
