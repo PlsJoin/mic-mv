@@ -1,6 +1,66 @@
 const PX = 12;
 const VV = "http://127.0.0.1:50021";
 
+const PROJECT_ID = new URLSearchParams(location.search).get("id") || "default";
+function veDB(){return new Promise((res,rej)=>{const r=indexedDB.open("video-editor",1);r.onupgradeneeded=()=>{r.result.createObjectStore("files")};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function idbPut(k,v){try{const db=await veDB();return new Promise((res,rej)=>{const t=db.transaction("files","readwrite");t.objectStore("files").put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}catch(e){}}
+async function idbGet(k){try{const db=await veDB();return new Promise((res)=>{const rq=db.transaction("files").objectStore("files").get(k);rq.onsuccess=()=>res(rq.result||null);rq.onerror=()=>res(null)})}catch(e){return null}}
+async function idbDel(k){try{const db=await veDB();return new Promise((res)=>{const t=db.transaction("files","readwrite");t.objectStore("files").delete(k);t.oncomplete=res;t.onerror=res})}catch(e){}}
+let saveTimer = null;
+function saveProject(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      const data = {
+        clips: state.clips.map((c) => ({ id: c.id, mediaId: c.mediaId, name: c.name, start: c.start, duration: c.duration, full: c.full })),
+        lines: state.lines.map((l) => ({ id: l.id, text: l.text, start: l.start, duration: l.duration })),
+        size: $("sizeSel").value
+      };
+      localStorage.setItem("video-editor-project:" + PROJECT_ID, JSON.stringify(data));
+      const list = JSON.parse(localStorage.getItem("video-editor-projects-v1") || "[]");
+      const p = list.find((x) => x.id === PROJECT_ID);
+      if (p) {
+        const now = new Date();
+        p.updated = now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate();
+        localStorage.setItem("video-editor-projects-v1", JSON.stringify(list));
+      }
+    } catch (e) {}
+  }, 300);
+}
+async function loadProject(){
+  let data = null;
+  try { data = JSON.parse(localStorage.getItem("video-editor-project:" + PROJECT_ID) || "null"); } catch (e) {}
+  if (!data) { renderAll(); return; }
+  if (data.size) $("sizeSel").value = data.size;
+  const mediaById = {};
+  for (const cm of data.clips || []) {
+    if (!mediaById[cm.mediaId]) {
+      const f = await idbGet(PROJECT_ID + ":m:" + cm.mediaId);
+      if (f) {
+        const url = URL.createObjectURL(f);
+        const m = { id: cm.mediaId, file: f, url, name: f.name, duration: cm.full };
+        state.media.push(m);
+        mediaById[cm.mediaId] = m;
+      } else {
+        mediaById[cm.mediaId] = null;
+      }
+    }
+    const m = mediaById[cm.mediaId];
+    if (m) state.clips.push({ id: cm.id, mediaId: cm.mediaId, file: m.file, url: m.url, name: cm.name, start: cm.start, duration: cm.duration, full: cm.full });
+  }
+  for (const lm of data.lines || []) {
+    const l = { id: lm.id, text: lm.text, start: lm.start, duration: lm.duration, wavBuf: null, audioUrl: null };
+    const wav = await idbGet(PROJECT_ID + ":w:" + lm.id);
+    if (wav) {
+      l.wavBuf = wav;
+      l.audioUrl = URL.createObjectURL(new Blob([wav], { type: "audio/wav" }));
+    }
+    state.lines.push(l);
+  }
+  renderAll();
+}
+
+
 let state = {
   media: [],
   clips: [],
@@ -111,7 +171,7 @@ function renderProps() {
   }
 }
 
-function renderAll() { renderMedia(); renderTimeline(); renderLines(); renderProps(); }
+function renderAll() { renderMedia(); renderTimeline(); renderLines(); renderProps(); saveProject(); }
 
 function selectClip(id) { state.sel = { kind: "clip", id }; renderTimeline(); renderLines(); renderProps(); }
 function selectLine(id) { state.sel = { kind: "line", id }; renderTimeline(); renderLines(); renderProps(); }
@@ -130,7 +190,9 @@ async function addMediaFiles(files) {
   for (const f of files) {
     const url = URL.createObjectURL(f);
     const dur = await probeDuration(url);
-    state.media.push({ id: uid(), file: f, url, name: f.name, duration: dur });
+    const m = { id: uid(), file: f, url, name: f.name, duration: dur };
+    state.media.push(m);
+    idbPut(PROJECT_ID + ":m:" + m.id, f);
   }
   renderMedia();
 }
@@ -138,7 +200,7 @@ async function addMediaFiles(files) {
 function addToTimeline(mediaId) {
   const m = state.media.find((x) => x.id === mediaId);
   if (!m) return;
-  const c = { id: uid(), file: m.file, url: m.url, name: m.name, start: 0, duration: m.duration, full: m.duration };
+  const c = { id: uid(), mediaId: m.id, file: m.file, url: m.url, name: m.name, start: 0, duration: m.duration, full: m.duration };
   state.clips.push(c);
   state.sel = { kind: "clip", id: c.id };
   renderAll();
@@ -169,6 +231,7 @@ function lineSet(id, key, v) {
   renderTimeline(); renderLines(); renderProps();
 }
 function lineDelete(id) {
+  idbDel(PROJECT_ID + ":w:" + id);
   state.lines = state.lines.filter((x) => x.id !== id);
   state.sel = null;
   renderAll();
@@ -205,6 +268,7 @@ async function synthLine(id) {
     if (!r.ok) throw new Error();
     const buf = await r.arrayBuffer();
     l.wavBuf = buf;
+    idbPut(PROJECT_ID + ":w:" + l.id, buf);
     if (l.audioUrl) URL.revokeObjectURL(l.audioUrl);
     l.audioUrl = URL.createObjectURL(new Blob([buf], { type: "audio/wav" }));
     delete audioEls[l.id];
@@ -445,5 +509,5 @@ $("timeline").addEventListener("click", (e) => {
 });
 preview.addEventListener("ended", () => { if (state.playing) { state.playhead = totalDuration(); pause(); updatePlayheadUI(); } });
 
-renderAll();
+loadProject();
 vvConnect();

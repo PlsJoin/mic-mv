@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>Video Editor</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+</head>
+<body>
+<div id="app">
+  <header id="topbar">
+    <div class="tb-left">
+      <a href="index.html" style="color:#999;text-decoration:none;font-size:12px">← ホーム</a>
+      <span id="logo">VIDEO EDITOR</span>
+      <span id="exportLog"></span>
+    </div>
+    <div class="tb-right">
+      <select id="sizeSel" class="inp" style="width:210px">
+        <option value="1080x1920">縦 1080×1920（ショート）</option>
+        <option value="1920x1080">横 1920×1080</option>
+        <option value="720x1280">縦 720×1280</option>
+      </select>
+      <button class="btn primary" id="exportBtn">MP4で書き出す</button>
+    </div>
+  </header>
+
+  <div id="main">
+    <div id="side">
+      <div id="tabs">
+        <button class="tab active" data-panel="media">素材</button>
+        <button class="tab" data-panel="narration">ナレーション</button>
+      </div>
+
+      <div class="panel active" id="panel-media">
+        <button class="btn primary" id="addMediaBtn" style="width:100%">＋ 動画を追加</button>
+        <div id="mediaList"></div>
+        <div class="hint">追加した動画を押すとタイムラインに入ります</div>
+      </div>
+
+      <div class="panel" id="panel-narration">
+        <div class="row">
+          <label class="lbl">話者</label>
+          <select id="speakerSel" class="inp" style="flex:1"></select>
+        </div>
+        <div class="row">
+          <label class="lbl">VOICEVOX</label>
+          <span id="vvStatus" class="hint" style="margin:0">未接続</span>
+        </div>
+        <button class="btn" id="vvReload" style="width:100%">接続し直す</button>
+        <div class="sep"></div>
+        <textarea id="lineText" class="inp" rows="3" placeholder="セリフを入力"></textarea>
+        <button class="btn primary" id="addLineBtn" style="width:100%;margin-top:6px">＋ セリフを追加</button>
+        <button class="btn" id="packLinesBtn" style="width:100%;margin-top:6px">セリフを順番に並べ直す</button>
+        <div id="lineList"></div>
+      </div>
+    </div>
+
+    <div id="stage">
+      <video id="preview" playsinline></video>
+      <div id="subtitle"></div>
+      <div id="noVideo">素材から動画をタイムラインに入れてください</div>
+    </div>
+
+    <div id="props">
+      <div class="panel-head">プロパティ</div>
+      <div id="propsBody"><div class="hint">クリップかセリフを選んでください</div></div>
+    </div>
+  </div>
+
+  <div id="bottom">
+    <div id="transport">
+      <button class="btn" id="toStartBtn">|◀</button>
+      <button class="btn primary" id="playBtn" style="min-width:76px">再生</button>
+      <span id="timeLabel">0.0 / 0.0</span>
+      <span class="hint" style="margin:0 0 0 auto">字幕は書き出し時に .srt で一緒に出力されます</span>
+    </div>
+    <div id="timeline">
+      <div id="ruler"></div>
+      <div class="track-label">映像</div>
+      <div class="track" id="videoTrack"></div>
+      <div class="track-label">声</div>
+      <div class="track" id="audioTrack"></div>
+      <div id="playhead"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>

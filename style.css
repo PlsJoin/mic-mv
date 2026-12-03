@@ -7,7 +7,7 @@ body {
 #app { display: flex; flex-direction: column; height: 100vh; }
 
 #topbar { height: 46px; background: #1c1c1c; border-bottom: 1px solid #2e2e2e; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; flex-shrink: 0; }
-#logo { font-weight: 700; letter-spacing: .14em; color: #ff5a36; font-size: 13px; }
+#logo { font-weight: 700; letter-spacing: .14em; color: #00d0b0; font-size: 13px; }
 #exportLog { color: #999; font-size: 12px; margin-left: 16px; white-space: pre-line; }
 .tb-right { display: flex; gap: 8px; align-items: center; }
 
@@ -17,15 +17,15 @@ body {
 #tabs { display: flex; border-bottom: 1px solid #2e2e2e; }
 .tab { flex: 1; background: none; border: none; border-bottom: 2px solid transparent; color: #999; font-size: 13px; padding: 10px 0; cursor: pointer; }
 .tab:hover { color: #ddd; }
-.tab.active { color: #fff; border-bottom-color: #ff5a36; }
+.tab.active { color: #fff; border-bottom-color: #00d0b0; }
 .panel { display: none; padding: 12px; }
 .panel.active { display: block; }
 .panel-head { font-size: 12px; color: #aaa; letter-spacing: .08em; margin-bottom: 10px; }
 
 .btn { background: #282828; color: #ececec; border: 1px solid #3d3d3d; border-radius: 6px; padding: 7px 12px; cursor: pointer; font-size: 13px; }
 .btn:hover { background: #323232; }
-.btn.primary { background: #ff5a36; border-color: #ff5a36; color: #fff; }
-.btn.primary:hover { background: #ff6d4d; }
+.btn.primary { background: #00d0b0; border-color: #00d0b0; color: #fff; }
+.btn.primary:hover { background: #1fe0c4; }
 .btn.danger { color: #ff8080; }
 .btn.small { padding: 3px 8px; font-size: 12px; }
 .inp { background: #141414; color: #ececec; border: 1px solid #3d3d3d; border-radius: 6px; padding: 6px 8px; font-size: 13px; width: 100%; }
@@ -36,12 +36,12 @@ textarea.inp { resize: vertical; }
 .hint { color: #777; font-size: 12px; margin-top: 8px; line-height: 1.6; }
 
 .media-item { display: flex; justify-content: space-between; align-items: center; gap: 6px; background: #232323; border: 1px solid #353535; border-radius: 6px; padding: 8px; margin-top: 6px; cursor: pointer; }
-.media-item:hover { border-color: #ff5a36; }
+.media-item:hover { border-color: #00d0b0; }
 .media-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .media-item .dur { color: #888; font-size: 11px; flex-shrink: 0; }
 
 .line-item { background: #232323; border: 1px solid #353535; border-radius: 6px; padding: 8px; margin-top: 6px; cursor: pointer; }
-.line-item.sel { border-color: #ff5a36; }
+.line-item.sel { border-color: #00d0b0; }
 .line-item .tx { line-height: 1.5; word-break: break-all; }
 .line-item .meta { color: #888; font-size: 11px; margin-top: 4px; display: flex; justify-content: space-between; }
 
@@ -53,7 +53,7 @@ textarea.inp { resize: vertical; }
 #props { width: 248px; background: #1a1a1a; border-left: 1px solid #2e2e2e; padding: 12px; overflow-y: auto; flex-shrink: 0; }
 #props input[type=range] { width: 100%; }
 .prop-row { margin-bottom: 12px; }
-.prop-row .v { color: #ff5a36; }
+.prop-row .v { color: #00d0b0; }
 
 #bottom { flex-shrink: 0; background: #171717; border-top: 1px solid #2e2e2e; }
 #transport { display: flex; align-items: center; gap: 8px; padding: 8px 12px; }
@@ -63,8 +63,8 @@ textarea.inp { resize: vertical; }
 #ruler .tick { position: absolute; top: 0; font-size: 10px; color: #666; border-left: 1px solid #383838; height: 100%; padding-left: 3px; }
 .track-label { position: absolute; left: 0; width: 56px; color: #888; font-size: 11px; padding-top: 14px; text-align: right; }
 .track { position: relative; height: 46px; margin-top: 4px; }
-.clip { position: absolute; top: 2px; height: 42px; background: #4a2c20; border: 1px solid #a85a38; color: #ffe3d6; font-size: 11px; padding: 3px 5px; overflow: hidden; cursor: pointer; white-space: nowrap; border-radius: 4px; }
-.clip.sel { border-color: #ff5a36; background: #7a3a22; }
+.clip { position: absolute; top: 2px; height: 42px; background: #10332c; border: 1px solid #1f7a6a; color: #d6fff5; font-size: 11px; padding: 3px 5px; overflow: hidden; cursor: pointer; white-space: nowrap; border-radius: 4px; }
+.clip.sel { border-color: #00d0b0; background: #175243; }
 .clip.audio { background: #20303f; border-color: #38678a; color: #d6ecff; }
 .clip.audio.sel { border-color: #38a2ff; background: #224a66; }
 #playhead { position: absolute; top: 0; bottom: 0; width: 2px; background: #ff4545; pointer-events: none; }

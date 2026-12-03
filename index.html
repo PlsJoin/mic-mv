@@ -4,89 +4,104 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Video Editor</title>
+<link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@ffmpeg/util@0.12.1/dist/umd/index.min.js"></script>
+<style>
+  #home { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
+  #homeLogo { font-size: 30px; font-weight: 800; letter-spacing: .1em; color: #fff; }
+  #homeLogo span { color: #00d0b0; }
+  #homeSub { color: #999; margin-top: 8px; line-height: 1.7; }
+  #installBtn { display: none; margin-top: 20px; font-size: 15px; padding: 12px 22px; }
+  #newBtn { margin-top: 20px; font-size: 15px; padding: 12px 22px; }
+  .home-head { margin-top: 40px; font-size: 13px; color: #aaa; letter-spacing: .08em; border-bottom: 1px solid #2e2e2e; padding-bottom: 8px; }
+  #projGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
+  .proj-card { background: #1e1e1e; border: 1px solid #333; border-radius: 6px; padding: 14px; }
+  .proj-card .nm { font-size: 15px; font-weight: 600; word-break: break-all; }
+  .proj-card .dt { color: #888; font-size: 12px; margin-top: 6px; }
+  .proj-card .ops { display: flex; gap: 6px; margin-top: 12px; }
+  #emptyMsg { color: #777; margin-top: 16px; }
+  #repoLink { color: #888; font-size: 12px; margin-top: 28px; display: inline-block; }
+</style>
 </head>
 <body>
-<div id="app">
-  <header id="topbar">
-    <div class="tb-left">
-      <span id="logo">VIDEO EDITOR</span>
-      <span id="exportLog"></span>
-    </div>
-    <div class="tb-right">
-      <select id="sizeSel" class="inp" style="width:210px">
-        <option value="1080x1920">縦 1080×1920（ショート）</option>
-        <option value="1920x1080">横 1920×1080</option>
-        <option value="720x1280">縦 720×1280</option>
-      </select>
-      <button class="btn primary" id="exportBtn">MP4で書き出す</button>
-    </div>
-  </header>
+<div id="home">
+  <div id="homeLogo">VIDEO <span>EDITOR</span></div>
+  <div id="homeSub">ナレーション付き動画編集。VOICEVOX連携でセリフ合成、タイムライン編集、MP4書き出し。</div>
+  <button class="btn primary" id="installBtn">アプリをインストール</button>
+  <button class="btn primary" id="newBtn">＋ 新規プロジェクト</button>
 
-  <div id="main">
-    <div id="side">
-      <div id="tabs">
-        <button class="tab active" data-panel="media">素材</button>
-        <button class="tab" data-panel="narration">ナレーション</button>
-      </div>
+  <div class="home-head">プロジェクト</div>
+  <div id="projGrid"></div>
+  <div id="emptyMsg">まだプロジェクトがありません</div>
 
-      <div class="panel active" id="panel-media">
-        <button class="btn primary" id="addMediaBtn" style="width:100%">＋ 動画を追加</button>
-        <div id="mediaList"></div>
-        <div class="hint">追加した動画を押すとタイムラインに入ります。ページを閉じると素材は消えます</div>
-      </div>
-
-      <div class="panel" id="panel-narration">
-        <div class="row">
-          <label class="lbl">話者</label>
-          <select id="speakerSel" class="inp" style="flex:1"></select>
-        </div>
-        <div class="row">
-          <label class="lbl">VOICEVOX</label>
-          <span id="vvStatus" class="hint" style="margin:0">未接続</span>
-        </div>
-        <button class="btn" id="vvReload" style="width:100%">接続し直す</button>
-        <div class="sep"></div>
-        <textarea id="lineText" class="inp" rows="3" placeholder="セリフを入力"></textarea>
-        <button class="btn primary" id="addLineBtn" style="width:100%;margin-top:6px">＋ セリフを追加</button>
-        <button class="btn" id="packLinesBtn" style="width:100%;margin-top:6px">セリフを順番に並べ直す</button>
-        <div id="lineList"></div>
-      </div>
-    </div>
-
-    <div id="stage">
-      <video id="preview" playsinline></video>
-      <div id="subtitle"></div>
-      <div id="noVideo">素材から動画をタイムラインに入れてください</div>
-    </div>
-
-    <div id="props">
-      <div class="panel-head">プロパティ</div>
-      <div id="propsBody"><div class="hint">クリップかセリフを選んでください</div></div>
-    </div>
-  </div>
-
-  <div id="bottom">
-    <div id="transport">
-      <button class="btn" id="toStartBtn">|◀</button>
-      <button class="btn primary" id="playBtn" style="min-width:76px">再生</button>
-      <span id="timeLabel">0.0 / 0.0</span>
-      <span class="hint" style="margin:0 0 0 auto">字幕は書き出し時に .srt で一緒に出力されます</span>
-    </div>
-    <div id="timeline">
-      <div id="ruler"></div>
-      <div class="track-label">映像</div>
-      <div class="track" id="videoTrack"></div>
-      <div class="track-label">声</div>
-      <div class="track" id="audioTrack"></div>
-      <div id="playhead"></div>
-    </div>
-  </div>
+  <a id="repoLink" href="https://github.com/PlsJoin/video-editor" target="_blank" rel="noopener">PCアプリ版（Electron）のソースは GitHub にあります</a>
 </div>
-<div id="toast"></div>
-<input type="file" id="mediaInput" accept="video/*" multiple style="display:none">
-<script src="app.js"></script>
+
+<script>
+const KEY = "video-editor-projects-v1";
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+function listProjects() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
+function saveProjects(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
+
+function render() {
+  const list = listProjects();
+  document.getElementById("emptyMsg").style.display = list.length ? "none" : "block";
+  document.getElementById("projGrid").innerHTML = list.map((p) =>
+    `<div class="proj-card">
+      <div class="nm">${esc(p.name)}</div>
+      <div class="dt">${esc(p.updated || "")}</div>
+      <div class="ops">
+        <button class="btn small primary" onclick="openProj('${p.id}')">開く</button>
+        <button class="btn small" onclick="renameProj('${p.id}')">名前変更</button>
+        <button class="btn small danger" onclick="deleteProj('${p.id}')">削除</button>
+      </div>
+    </div>`
+  ).join("");
+}
+function openProj(id) { location.href = "edit.html?id=" + encodeURIComponent(id); }
+function renameProj(id) {
+  const list = listProjects();
+  const p = list.find((x) => x.id === id);
+  if (!p) return;
+  const name = prompt("プロジェクト名", p.name);
+  if (!name) return;
+  p.name = name;
+  saveProjects(list);
+  render();
+}
+function deleteProj(id) {
+  if (!confirm("このプロジェクトを削除しますか？")) return;
+  saveProjects(listProjects().filter((x) => x.id !== id));
+  try { localStorage.removeItem("video-editor-project:" + id); } catch (e) {}
+  render();
+}
+document.getElementById("newBtn").addEventListener("click", () => {
+  const list = listProjects();
+  const id = uid();
+  const now = new Date();
+  const p = { id, name: "無題のプロジェクト", updated: now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate() };
+  list.unshift(p);
+  saveProjects(list);
+  openProj(id);
+});
+
+let deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("installBtn").style.display = "inline-block";
+});
+document.getElementById("installBtn").addEventListener("click", async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById("installBtn").style.display = "none";
+});
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+render();
+</script>
 </body>
 </html>
