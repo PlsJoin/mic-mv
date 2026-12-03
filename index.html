@@ -8,14 +8,15 @@
 <link rel="stylesheet" href="style.css">
 <style>
   #home { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
-  #homeLogo { font-size: 30px; font-weight: 800; letter-spacing: .1em; color: #fff; }
+  #homeLogo { font-size: 30px; display: flex; align-items: center; gap: 12px; }
+  #homeLogo::before { content: ""; width: 18px; height: 18px; background: #00d0b0; flex-shrink: 0; font-weight: 800; letter-spacing: .1em; color: #fff; }
   #homeLogo span { color: #00d0b0; }
   #homeSub { color: #999; margin-top: 8px; line-height: 1.7; }
-  #installBtn { display: none; margin-top: 20px; font-size: 15px; padding: 12px 22px; }
-  #newBtn { margin-top: 20px; font-size: 15px; padding: 12px 22px; }
+  #installBtn { display: none; margin-top: 20px; font-size: 15px; padding: 12px 24px; border-radius: 2px; }
+  #newBtn { margin-top: 20px; font-size: 15px; padding: 12px 24px; border-radius: 2px; }
   .home-head { margin-top: 40px; font-size: 13px; color: #aaa; letter-spacing: .08em; border-bottom: 1px solid #2e2e2e; padding-bottom: 8px; }
   #projGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
-  .proj-card { background: #1e1e1e; border: 1px solid #333; border-radius: 6px; padding: 14px; }
+  .proj-card { background: #1e1e1e; border: 1px solid #333; border-radius: 0; padding: 16px; }
   .proj-card .nm { font-size: 15px; font-weight: 600; word-break: break-all; }
   .proj-card .dt { color: #888; font-size: 12px; margin-top: 6px; }
   .proj-card .ops { display: flex; gap: 6px; margin-top: 12px; }
