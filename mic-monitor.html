@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マイクモニター</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+  body {
+    background: #101114;
+    color: #e8e9eb;
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+    padding: 24px 16px 40px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header {
+    border-bottom: 2px solid #0d99ff;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
+  .ver { font-size: 11px; color: #8a8f98; }
+  .panel {
+    border: 1px solid #2c2f36;
+    background: #16181d;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .label { font-size: 11px; color: #8a8f98; margin-bottom: 8px; letter-spacing: 0.08em; }
+  select {
+    width: 100%;
+    background: #101114;
+    color: #e8e9eb;
+    border: 1px solid #2c2f36;
+    padding: 10px;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  #startBtn {
+    width: 100%;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    background: #e8e9eb;
+    color: #101114;
+    border: 1px solid #e8e9eb;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+  }
+  #startBtn.on {
+    background: #101114;
+    color: #ff5252;
+    border-color: #ff5252;
+  }
+  .meterOuter {
+    height: 28px;
+    border: 1px solid #2c2f36;
+    background: #101114;
+    position: relative;
+    overflow: hidden;
+  }
+  #meterBar {
+    height: 100%;
+    width: 0%;
+    background: #0d99ff;
+    transition: width 40ms linear;
+  }
+  .meterRow { display: flex; align-items: center; gap: 16px; }
+  .meterRow .meterOuter { flex: 1; }
+  #dbText { font-size: 28px; font-weight: 700; min-width: 110px; text-align: right; font-variant-numeric: tabular-nums; }
+  #dbText small { font-size: 12px; color: #8a8f98; font-weight: 400; }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #0d99ff;
+    height: 32px;
+    cursor: pointer;
+  }
+  .gainRow { display: flex; align-items: baseline; justify-content: space-between; }
+  #gainText { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #gainText small { font-size: 12px; color: #8a8f98; font-weight: 400; }
+  .stats { display: flex; gap: 24px; }
+  .stat .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .num small { font-size: 11px; color: #8a8f98; font-weight: 400; }
+  .note { font-size: 12px; color: #8a8f98; line-height: 1.7; }
+  .note b { color: #ffcf5c; font-weight: 700; }
+  #err {
+    display: none;
+    border: 1px solid #ff5252;
+    color: #ff8a8a;
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>マイクモニター</h1>
+    <span class="ver">v1.0 / 低遅延・音量ブースト</span>
+  </header>
+
+  <div id="err"></div>
+
+  <div class="panel">
+    <div class="label">マイク</div>
+    <select id="micSel"><option value="">既定のマイク</option></select>
+    <button id="startBtn">開始</button>
+  </div>
+
+  <div class="panel">
+    <div class="label">レベル</div>
+    <div class="meterRow">
+      <div class="meterOuter"><div id="meterBar"></div></div>
+      <div id="dbText">-- <small>dB</small></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="gainRow">
+      <div class="label" style="margin:0;">音量ブースト</div>
+      <div id="gainText">100 <small>%</small></div>
+    </div>
+    <input type="range" id="gain" min="0" max="400" value="100" step="5">
+  </div>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat">
+        <div class="label">遅延（目安）</div>
+        <div class="num"><span id="latText">--</span> <small>ms</small></div>
+      </div>
+      <div class="stat">
+        <div class="label">状態</div>
+        <div class="num" id="stateText" style="font-size:16px; padding-top:6px;">停止中</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    マイクとスピーカーが近いと <b>ハウリング（キーンという音）</b> が起きます。音量は少しずつ上げてください。ヘッドホン使用がおすすめです。音声は外部に送信されません（ブラウザ内だけで処理されます）。
+  </p>
+</div>
+
+<script>
+"use strict";
+var ctx = null, stream = null, gainNode = null, analyser = null, rafId = null;
+var startBtn = document.getElementById("startBtn");
+var micSel = document.getElementById("micSel");
+var gainInput = document.getElementById("gain");
+var gainText = document.getElementById("gainText");
+var meterBar = document.getElementById("meterBar");
+var dbText = document.getElementById("dbText");
+var latText = document.getElementById("latText");
+var stateText = document.getElementById("stateText");
+var errBox = document.getElementById("err");
+
+function showErr(msg) {
+  errBox.textContent = msg;
+  errBox.style.display = "block";
+}
+function hideErr() { errBox.style.display = "none"; }
+
+gainInput.addEventListener("input", function () {
+  gainText.innerHTML = gainInput.value + " <small>%</small>";
+  if (gainNode && ctx) {
+    gainNode.gain.setTargetAtTime(gainInput.value / 100, ctx.currentTime, 0.01);
+  }
+});
+
+function refreshDevices() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  navigator.mediaDevices.enumerateDevices().then(function (devs) {
+    var cur = micSel.value;
+    micSel.innerHTML = "";
+    var opt0 = document.createElement("option");
+    opt0.value = "";
+    opt0.textContent = "既定のマイク";
+    micSel.appendChild(opt0);
+    devs.forEach(function (d) {
+      if (d.kind !== "audioinput") return;
+      var o = document.createElement("option");
+      o.value = d.deviceId;
+      o.textContent = d.label || "マイク";
+      micSel.appendChild(o);
+    });
+    micSel.value = cur;
+  }).catch(function () {});
+}
+
+function drawMeter(buf) {
+  if (!analyser) return;
+  analyser.getByteTimeDomainData(buf);
+  var peak = 0;
+  for (var i = 0; i < buf.length; i++) {
+    var v = Math.abs(buf[i] - 128) / 128;
+    if (v > peak) peak = v;
+  }
+  var db = peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
+  var pct = Math.min(100, Math.max(0, (db + 60) / 60 * 100));
+  meterBar.style.width = pct + "%";
+  meterBar.style.background = db > -3 ? "#ff5252" : (db > -12 ? "#ffcf5c" : "#0d99ff");
+  dbText.innerHTML = (db === -Infinity ? "--" : db.toFixed(0)) + " <small>dB</small>";
+  rafId = requestAnimationFrame(function () { drawMeter(buf); });
+}
+
+function stop() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+  if (ctx) {
+    ctx.close();
+    ctx = null;
+  }
+  gainNode = null;
+  analyser = null;
+  startBtn.textContent = "開始";
+  startBtn.classList.remove("on");
+  stateText.textContent = "停止中";
+  latText.textContent = "--";
+  meterBar.style.width = "0%";
+  dbText.innerHTML = "-- <small>dB</small>";
+}
+
+function start() {
+  hideErr();
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showErr("このブラウザはマイク入力に対応していません。Chrome / Edge で開いてください。");
+    return;
+  }
+  ctx = new AC({ latencyHint: "interactive" });
+  var constraints = {
+    audio: {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false
+    }
+  };
+  if (micSel.value) constraints.audio.deviceId = { exact: micSel.value };
+  navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
+    stream = s;
+    var src = ctx.createMediaStreamSource(s);
+    gainNode = ctx.createGain();
+    gainNode.gain.value = gainInput.value / 100;
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -6;
+    comp.ratio.value = 12;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    src.connect(gainNode);
+    gainNode.connect(comp);
+    comp.connect(analyser);
+    analyser.connect(ctx.destination);
+    var lat = 0;
+    if (typeof ctx.outputLatency === "number") lat += ctx.outputLatency;
+    if (typeof ctx.baseLatency === "number") lat += ctx.baseLatency;
+    latText.textContent = lat > 0 ? Math.round(lat * 1000) : "--";
+    stateText.textContent = "再生中";
+    startBtn.textContent = "停止";
+    startBtn.classList.add("on");
+    refreshDevices();
+    drawMeter(new Uint8Array(analyser.fftSize));
+  }).catch(function (e) {
+    if (ctx) { ctx.close(); ctx = null; }
+    if (e && e.name === "NotAllowedError") {
+      showErr("マイクの使用が許可されませんでした。アドレスバーの左側のアイコンから、マイクを「許可」にしてください。");
+    } else {
+      showErr("マイクを開始できませんでした：" + (e && e.message ? e.message : e));
+    }
+  });
+}
+
+startBtn.addEventListener("click", function () {
+  if (ctx) { stop(); } else { start(); }
+});
+micSel.addEventListener("change", function () {
+  if (ctx) { stop(); start(); }
+});
+refreshDevices();
+</script>
+</body>
+</html>
