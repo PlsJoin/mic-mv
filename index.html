@@ -113,6 +113,19 @@
     background: #101114;
     border: 1px solid #2c2f36;
   }
+  #recBtn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 15px;
+    font-weight: 700;
+    background: #101114;
+    color: #e8e9eb;
+    border: 1px solid #2c2f36;
+    cursor: pointer;
+    letter-spacing: 0.08em;
+  }
+  #recAudio { width: 100%; margin-top: 12px; display: none; }
   .stats { display: flex; gap: 24px; }
   .stat .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .stat .num small { font-size: 11px; color: #8a8f98; font-weight: 400; }
@@ -133,7 +146,7 @@
 <div class="wrap">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v1.7</span>
+    <span class="ver">v1.8</span>
   </header>
 
   <div id="err"></div>
@@ -154,8 +167,8 @@
       <div class="label" style="margin:0;">録音テスト（3秒）</div>
       <div id="recState" style="font-size:12px; color:#8a8f98;">モニターとは別に録って再生します</div>
     </div>
-    <button id="recBtn" style="width:100%; padding:12px; margin-top:12px; font-size:15px; font-weight:700; background:#101114; color:#e8e9eb; border:1px solid #2c2f36; cursor:pointer; letter-spacing:0.08em;">録音テスト開始</button>
-    <audio id="recAudio" controls style="width:100%; margin-top:12px; display:none;"></audio>
+    <button id="recBtn">録音テスト開始</button>
+    <audio id="recAudio" controls></audio>
   </div>
 
   <div class="panel">
@@ -211,7 +224,7 @@
 
 <script>
 "use strict";
-var ctx = null, stream = null, gainNode = null, analyser = null, analyserL = null, analyserR = null, rafId = null;
+var ctx = null, stream = null, gainNode = null, analyser = null, rafId = null;
 var startBtn = document.getElementById("startBtn");
 var micSel = document.getElementById("micSel");
 var gainInput = document.getElementById("gain");
@@ -281,15 +294,6 @@ function zoneColor(db) {
   if (db > -20) return "#e3b341";
   return "#3fb950";
 }
-function channelDb(analyser, buf) {
-  analyser.getFloatTimeDomainData(buf);
-  var peak = 0;
-  for (var i = 0; i < buf.length; i++) {
-    var v = Math.abs(buf[i]);
-    if (v > peak) peak = v;
-  }
-  return peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
-}
 function updateChannel(c, db, now) {
   c.bar.style.height = dbToPct(db) + "%";
   c.bar.style.background = zoneColor(db);
@@ -309,43 +313,38 @@ function updateChannel(c, db, now) {
     c.dbPeak.textContent = "--";
   }
 }
-function drawWaveHalf(an, buf, top, height) {
-  an.getFloatTimeDomainData(buf);
-  var W = wave.width;
-  var mid = top + height / 2;
-  waveCtx.strokeStyle = "#0d99ff";
-  waveCtx.lineWidth = 2;
-  waveCtx.beginPath();
-  var step = Math.floor(buf.length / W);
-  for (var x = 0; x < W; x++) {
-    var s = buf[x * step] || 0;
-    var y = mid - s * (height / 2 - 2);
-    if (x === 0) waveCtx.moveTo(x, y); else waveCtx.lineTo(x, y);
+function drawFrame(buf) {
+  if (!analyser) return;
+  analyser.getFloatTimeDomainData(buf);
+  var peak = 0;
+  for (var i = 0; i < buf.length; i++) {
+    var v = Math.abs(buf[i]);
+    if (v > peak) peak = v;
   }
-  waveCtx.stroke();
-}
-function drawFrame(bufL, bufR) {
-  if (!analyserL || !analyserR) return;
+  var db = peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
   var now = performance.now();
-  updateChannel(ch.L, channelDb(analyserL, bufL), now);
-  updateChannel(ch.R, channelDb(analyserR, bufR), now);
+  updateChannel(ch.L, db, now);
+  updateChannel(ch.R, db, now);
   var W = wave.width, H = wave.height;
   waveCtx.fillStyle = "#101114";
   waveCtx.fillRect(0, 0, W, H);
   waveCtx.strokeStyle = "#2c2f36";
   waveCtx.lineWidth = 1;
   waveCtx.beginPath();
-  waveCtx.moveTo(0, H / 4); waveCtx.lineTo(W, H / 4);
-  waveCtx.moveTo(0, H * 3 / 4); waveCtx.lineTo(W, H * 3 / 4);
-  waveCtx.moveTo(0, H / 2); waveCtx.lineTo(W, H / 2);
+  waveCtx.moveTo(0, H / 2);
+  waveCtx.lineTo(W, H / 2);
   waveCtx.stroke();
-  waveCtx.fillStyle = "#8a8f98";
-  waveCtx.font = "10px sans-serif";
-  waveCtx.fillText("L", 4, 12);
-  waveCtx.fillText("R", 4, H / 2 + 12);
-  drawWaveHalf(analyserL, bufL, 0, H / 2);
-  drawWaveHalf(analyserR, bufR, H / 2, H / 2);
-  rafId = requestAnimationFrame(function () { drawFrame(bufL, bufR); });
+  waveCtx.strokeStyle = "#0d99ff";
+  waveCtx.lineWidth = 2;
+  waveCtx.beginPath();
+  var step = Math.floor(buf.length / W);
+  for (var x = 0; x < W; x++) {
+    var s = buf[x * step] || 0;
+    var y = H / 2 - s * (H / 2 - 2);
+    if (x === 0) waveCtx.moveTo(x, y); else waveCtx.lineTo(x, y);
+  }
+  waveCtx.stroke();
+  rafId = requestAnimationFrame(function () { drawFrame(buf); });
 }
 
 function stop() {
@@ -361,8 +360,6 @@ function stop() {
   }
   gainNode = null;
   analyser = null;
-  analyserL = null;
-  analyserR = null;
   startBtn.textContent = "開始";
   startBtn.classList.remove("on");
   stateText.textContent = "停止中";
@@ -386,54 +383,38 @@ function start() {
     showErr("このブラウザはマイク入力に対応していません。Chrome / Edge で開いてください。");
     return;
   }
-  var constraints = { audio: true };
-  if (micSel.value) constraints = { audio: { deviceId: { exact: micSel.value } } };
+  ctx = new AC({ latencyHint: "interactive" });
+  if (ctx.state === "suspended") ctx.resume();
+  var constraints = {
+    audio: {
+      echoCancellation: false,
+      noiseSuppression: false,
+      autoGainControl: false
+    }
+  };
+  if (micSel.value) constraints.audio.deviceId = { exact: micSel.value };
   navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
     stream = s;
     var track = s.getAudioTracks()[0];
-    var settings = (track && track.getSettings) ? track.getSettings() : {};
-    rateText.textContent = settings.sampleRate ? settings.sampleRate : "--";
+    if (track && track.getSettings) {
+      var st = track.getSettings();
+      rateText.textContent = st.sampleRate ? st.sampleRate : "--";
+    }
     if (track && track.muted) {
       showErr("マイクがミュート状態で届いています。Windowsのサウンド設定でこのマイクが有効か確認してください。");
     }
-    if (track) {
-      track.addEventListener("mute", function () { showErr("マイクがミュートされました。"); });
-      track.addEventListener("unmute", function () { hideErr(); });
-    }
-    try {
-      ctx = settings.sampleRate ? new AC({ latencyHint: "interactive", sampleRate: settings.sampleRate }) : new AC({ latencyHint: "interactive" });
-    } catch (e) {
-      ctx = new AC({ latencyHint: "interactive" });
-    }
-    if (ctx.state === "suspended") ctx.resume();
     var src = ctx.createMediaStreamSource(s);
     gainNode = ctx.createGain();
     gainNode.gain.value = gainInput.value / 100;
     var comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -6;
     comp.ratio.value = 12;
+    analyser = ctx.createAnalyser();
+    analyser.fftSize = 2048;
+    src.connect(gainNode);
     gainNode.connect(comp);
-    var analyserMain = ctx.createAnalyser();
-    analyserMain.fftSize = 2048;
-    comp.connect(analyserMain);
-    analyserMain.connect(ctx.destination);
-    analyser = analyserMain;
-    var splitter = ctx.createChannelSplitter(2);
-    comp.connect(splitter);
-    analyserL = ctx.createAnalyser();
-    analyserL.fftSize = 2048;
-    analyserR = ctx.createAnalyser();
-    analyserR.fftSize = 2048;
-    splitter.connect(analyserL, 0);
-    splitter.connect(analyserR, 1);
-    var zeroL = ctx.createGain();
-    zeroL.gain.value = 0;
-    analyserL.connect(zeroL);
-    zeroL.connect(ctx.destination);
-    var zeroR = ctx.createGain();
-    zeroR.gain.value = 0;
-    analyserR.connect(zeroR);
-    zeroR.connect(ctx.destination);
+    comp.connect(analyser);
+    analyser.connect(ctx.destination);
     var lat = 0;
     if (typeof ctx.outputLatency === "number") lat += ctx.outputLatency;
     if (typeof ctx.baseLatency === "number") lat += ctx.baseLatency;
@@ -442,8 +423,9 @@ function start() {
     startBtn.textContent = "停止";
     startBtn.classList.add("on");
     refreshDevices();
-    drawFrame(new Float32Array(analyserL.fftSize), new Float32Array(analyserR.fftSize));
+    drawFrame(new Float32Array(analyser.fftSize));
   }).catch(function (e) {
+    if (ctx) { ctx.close(); ctx = null; }
     if (e && e.name === "NotAllowedError") {
       showErr("マイクの使用が許可されませんでした。アドレスバーの左側のアイコンから、マイクを「許可」にしてください。");
     } else {
