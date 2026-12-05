@@ -49,51 +49,12 @@
     border: 1px solid #e8e9eb;
     cursor: pointer;
     letter-spacing: 0.1em;
+    margin-bottom: 20px;
   }
   #startBtn.on {
     background: #101114;
     color: #ff5252;
     border-color: #ff5252;
-  }
-  .meterWrap { position: relative; }
-  .meterOuter {
-    height: 30px;
-    border: 1px solid #2c2f36;
-    background: #101114;
-    position: relative;
-    overflow: hidden;
-  }
-  #meterBar {
-    height: 100%;
-    width: 0%;
-    background: #3fb950;
-  }
-  #peakTick {
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    width: 2px;
-    background: #e8e9eb;
-    left: 0%;
-    display: none;
-  }
-  .scaleRow {
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    color: #8a8f98;
-    margin-top: 4px;
-    font-variant-numeric: tabular-nums;
-  }
-  .dbRow { display: flex; gap: 32px; margin-top: 12px; }
-  .dbVal { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .dbVal small { font-size: 12px; color: #8a8f98; font-weight: 400; }
-  #wave {
-    width: 100%;
-    height: 96px;
-    display: block;
-    background: #101114;
-    border: 1px solid #2c2f36;
   }
   input[type="range"] {
     width: 100%;
@@ -104,6 +65,54 @@
   .gainRow { display: flex; align-items: baseline; justify-content: space-between; }
   #gainText { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
   #gainText small { font-size: 12px; color: #8a8f98; font-weight: 400; }
+  .meters { display: flex; gap: 24px; justify-content: center; }
+  .ch { display: flex; flex-direction: column; align-items: center; }
+  .chBody { display: flex; gap: 6px; }
+  .scale {
+    position: relative;
+    width: 28px;
+    height: 200px;
+    font-size: 10px;
+    color: #8a8f98;
+    font-variant-numeric: tabular-nums;
+  }
+  .scale span { position: absolute; right: 0; transform: translateY(50%); }
+  .vOuter {
+    position: relative;
+    width: 34px;
+    height: 200px;
+    border: 1px solid #2c2f36;
+    background: #101114;
+    overflow: hidden;
+  }
+  .vBar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0%;
+    background: #3fb950;
+  }
+  .vPeak {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #e8e9eb;
+    bottom: 0%;
+    display: none;
+  }
+  .chName { font-size: 12px; color: #8a8f98; margin-top: 8px; letter-spacing: 0.1em; }
+  .chDb { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chDb small { font-size: 11px; color: #8a8f98; font-weight: 400; }
+  .chPeak { font-size: 11px; color: #8a8f98; font-variant-numeric: tabular-nums; }
+  #wave {
+    width: 100%;
+    height: 110px;
+    display: block;
+    background: #101114;
+    border: 1px solid #2c2f36;
+  }
   .stats { display: flex; gap: 24px; }
   .stat .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .stat .num small { font-size: 11px; color: #8a8f98; font-weight: 400; }
@@ -124,7 +133,7 @@
 <div class="wrap">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v1.1 / 低遅延・波形表示・ブースト1200%</span>
+    <span class="ver">v1.2</span>
   </header>
 
   <div id="err"></div>
@@ -133,40 +142,40 @@
     <div class="label">マイク</div>
     <select id="micSel"><option value="">既定のマイク</option></select>
     <button id="startBtn">開始</button>
+    <div class="gainRow">
+      <div class="label" style="margin:0;">音量ブースト</div>
+      <div id="gainText">100 <small>%</small></div>
+    </div>
+    <input type="range" id="gain" min="0" max="1200" value="100" step="10">
   </div>
 
   <div class="panel">
-    <div class="label">レベル（OBS風）</div>
-    <div class="meterWrap">
-      <div class="meterOuter">
-        <div id="meterBar"></div>
-        <div id="peakTick"></div>
+    <div class="label">レベル</div>
+    <div class="meters">
+      <div class="ch">
+        <div class="chBody">
+          <div class="scale" id="scaleL"></div>
+          <div class="vOuter"><div class="vBar" id="barL"></div><div class="vPeak" id="peakL"></div></div>
+        </div>
+        <div class="chName">L</div>
+        <div class="chDb"><span id="dbL">--</span> <small>dB</small></div>
+        <div class="chPeak">ピーク <span id="dbPeakL">--</span></div>
       </div>
-      <div class="scaleRow"><span>-60</span><span>-40</span><span>-20</span><span>-9</span><span>0 dB</span></div>
-    </div>
-    <div class="dbRow">
-      <div>
-        <div class="label" style="margin-bottom:2px;">現在</div>
-        <div class="dbVal"><span id="dbNow">--</span> <small>dB</small></div>
-      </div>
-      <div>
-        <div class="label" style="margin-bottom:2px;">ピーク</div>
-        <div class="dbVal"><span id="dbPeak">--</span> <small>dB</small></div>
+      <div class="ch">
+        <div class="chBody">
+          <div class="vOuter"><div class="vBar" id="barR"></div><div class="vPeak" id="peakR"></div></div>
+          <div class="scale" id="scaleR"></div>
+        </div>
+        <div class="chName">R</div>
+        <div class="chDb"><span id="dbR">--</span> <small>dB</small></div>
+        <div class="chPeak">ピーク <span id="dbPeakR">--</span></div>
       </div>
     </div>
   </div>
 
   <div class="panel">
     <div class="label">波形</div>
-    <canvas id="wave" width="520" height="96"></canvas>
-  </div>
-
-  <div class="panel">
-    <div class="gainRow">
-      <div class="label" style="margin:0;">音量ブースト</div>
-      <div id="gainText">100 <small>%</small></div>
-    </div>
-    <input type="range" id="gain" min="0" max="1200" value="100" step="10">
+    <canvas id="wave" width="520" height="110"></canvas>
   </div>
 
   <div class="panel">
@@ -189,21 +198,33 @@
 
 <script>
 "use strict";
-var ctx = null, stream = null, gainNode = null, analyser = null, rafId = null;
+var ctx = null, stream = null, gainNode = null, analyserL = null, analyserR = null, rafId = null;
 var startBtn = document.getElementById("startBtn");
 var micSel = document.getElementById("micSel");
 var gainInput = document.getElementById("gain");
 var gainText = document.getElementById("gainText");
-var meterBar = document.getElementById("meterBar");
-var peakTick = document.getElementById("peakTick");
-var dbNow = document.getElementById("dbNow");
-var dbPeak = document.getElementById("dbPeak");
 var latText = document.getElementById("latText");
 var stateText = document.getElementById("stateText");
 var errBox = document.getElementById("err");
 var wave = document.getElementById("wave");
 var waveCtx = wave.getContext("2d");
-var peakDb = -Infinity, peakHoldUntil = 0;
+var ch = {
+  L: { bar: document.getElementById("barL"), peak: document.getElementById("peakL"), db: document.getElementById("dbL"), dbPeak: document.getElementById("dbPeakL"), peakDb: -Infinity, holdUntil: 0 },
+  R: { bar: document.getElementById("barR"), peak: document.getElementById("peakR"), db: document.getElementById("dbR"), dbPeak: document.getElementById("dbPeakR"), peakDb: -Infinity, holdUntil: 0 }
+};
+
+(function buildScales() {
+  var marks = [0, -9, -20, -40, -60];
+  ["scaleL", "scaleR"].forEach(function (id) {
+    var el = document.getElementById(id);
+    marks.forEach(function (db) {
+      var s = document.createElement("span");
+      s.textContent = db;
+      s.style.bottom = ((db + 60) / 60 * 100) + "%";
+      el.appendChild(s);
+    });
+  });
+})();
 
 function showErr(msg) {
   errBox.textContent = msg;
@@ -246,54 +267,71 @@ function zoneColor(db) {
   if (db > -20) return "#e3b341";
   return "#3fb950";
 }
-
-function drawFrame(fbuf) {
-  if (!analyser) return;
-  analyser.getFloatTimeDomainData(fbuf);
+function channelDb(analyser, buf) {
+  analyser.getFloatTimeDomainData(buf);
   var peak = 0;
-  for (var i = 0; i < fbuf.length; i++) {
-    var v = Math.abs(fbuf[i]);
+  for (var i = 0; i < buf.length; i++) {
+    var v = Math.abs(buf[i]);
     if (v > peak) peak = v;
   }
-  var db = peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
-  meterBar.style.width = dbToPct(db) + "%";
-  meterBar.style.background = zoneColor(db);
-  dbNow.textContent = db === -Infinity ? "--" : db.toFixed(1);
-  var now = performance.now();
-  if (db > peakDb) {
-    peakDb = db;
-    peakHoldUntil = now + 1200;
-  } else if (now > peakHoldUntil && peakDb > -60) {
-    peakDb = Math.max(-60, peakDb - 0.6);
+  return peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
+}
+function updateChannel(c, db, now) {
+  c.bar.style.height = dbToPct(db) + "%";
+  c.bar.style.background = zoneColor(db);
+  c.db.textContent = db === -Infinity ? "--" : db.toFixed(1);
+  if (db > c.peakDb) {
+    c.peakDb = db;
+    c.holdUntil = now + 1200;
+  } else if (now > c.holdUntil && c.peakDb > -60) {
+    c.peakDb = Math.max(-60, c.peakDb - 0.6);
   }
-  if (peakDb > -60) {
-    peakTick.style.display = "block";
-    peakTick.style.left = "calc(" + dbToPct(peakDb) + "% - 1px)";
-    dbPeak.textContent = peakDb.toFixed(1);
+  if (c.peakDb > -60) {
+    c.peak.style.display = "block";
+    c.peak.style.bottom = "calc(" + dbToPct(c.peakDb) + "% - 1px)";
+    c.dbPeak.textContent = c.peakDb.toFixed(1);
   } else {
-    peakTick.style.display = "none";
-    dbPeak.textContent = "--";
+    c.peak.style.display = "none";
+    c.dbPeak.textContent = "--";
   }
+}
+function drawWaveHalf(analyser, buf, top, height) {
+  analyser.getFloatTimeDomainData(buf);
+  var W = wave.width;
+  var mid = top + height / 2;
+  waveCtx.strokeStyle = "#0d99ff";
+  waveCtx.lineWidth = 2;
+  waveCtx.beginPath();
+  var step = Math.floor(buf.length / W);
+  for (var x = 0; x < W; x++) {
+    var s = buf[x * step] || 0;
+    var y = mid - s * (height / 2 - 2);
+    if (x === 0) waveCtx.moveTo(x, y); else waveCtx.lineTo(x, y);
+  }
+  waveCtx.stroke();
+}
+function drawFrame(bufL, bufR) {
+  if (!analyserL || !analyserR) return;
+  var now = performance.now();
+  updateChannel(ch.L, channelDb(analyserL, bufL), now);
+  updateChannel(ch.R, channelDb(analyserR, bufR), now);
   var W = wave.width, H = wave.height;
   waveCtx.fillStyle = "#101114";
   waveCtx.fillRect(0, 0, W, H);
   waveCtx.strokeStyle = "#2c2f36";
   waveCtx.lineWidth = 1;
   waveCtx.beginPath();
-  waveCtx.moveTo(0, H / 2);
-  waveCtx.lineTo(W, H / 2);
+  waveCtx.moveTo(0, H / 4); waveCtx.lineTo(W, H / 4);
+  waveCtx.moveTo(0, H * 3 / 4); waveCtx.lineTo(W, H * 3 / 4);
+  waveCtx.moveTo(0, H / 2); waveCtx.lineTo(W, H / 2);
   waveCtx.stroke();
-  waveCtx.strokeStyle = "#0d99ff";
-  waveCtx.lineWidth = 2;
-  waveCtx.beginPath();
-  var step = Math.floor(fbuf.length / W);
-  for (var x = 0; x < W; x++) {
-    var s = fbuf[x * step] || 0;
-    var y = H / 2 - s * (H / 2 - 2);
-    if (x === 0) waveCtx.moveTo(x, y); else waveCtx.lineTo(x, y);
-  }
-  waveCtx.stroke();
-  rafId = requestAnimationFrame(function () { drawFrame(fbuf); });
+  waveCtx.fillStyle = "#8a8f98";
+  waveCtx.font = "10px sans-serif";
+  waveCtx.fillText("L", 4, 12);
+  waveCtx.fillText("R", 4, H / 2 + 12);
+  drawWaveHalf(analyserL, bufL, 0, H / 2);
+  drawWaveHalf(analyserR, bufR, H / 2, H / 2);
+  rafId = requestAnimationFrame(function () { drawFrame(bufL, bufR); });
 }
 
 function stop() {
@@ -308,16 +346,19 @@ function stop() {
     ctx = null;
   }
   gainNode = null;
-  analyser = null;
-  peakDb = -Infinity;
+  analyserL = null;
+  analyserR = null;
   startBtn.textContent = "開始";
   startBtn.classList.remove("on");
   stateText.textContent = "停止中";
   latText.textContent = "--";
-  meterBar.style.width = "0%";
-  peakTick.style.display = "none";
-  dbNow.textContent = "--";
-  dbPeak.textContent = "--";
+  ["L", "R"].forEach(function (k) {
+    ch[k].peakDb = -Infinity;
+    ch[k].bar.style.height = "0%";
+    ch[k].peak.style.display = "none";
+    ch[k].db.textContent = "--";
+    ch[k].dbPeak.textContent = "--";
+  });
   waveCtx.fillStyle = "#101114";
   waveCtx.fillRect(0, 0, wave.width, wave.height);
 }
@@ -348,15 +389,15 @@ function start() {
     var src = ctx.createMediaStreamSource(s);
     gainNode = ctx.createGain();
     gainNode.gain.value = gainInput.value / 100;
-    var comp = ctx.createDynamicsCompressor();
-    comp.threshold.value = -6;
-    comp.ratio.value = 12;
-    analyser = ctx.createAnalyser();
-    analyser.fftSize = 2048;
-    src.connect(gainNode);
-    gainNode.connect(comp);
-    comp.connect(analyser);
-    analyser.connect(ctx.destination);
+    gainNode.connect(ctx.destination);
+    var splitter = ctx.createChannelSplitter(2);
+    gainNode.connect(splitter);
+    analyserL = ctx.createAnalyser();
+    analyserL.fftSize = 2048;
+    analyserR = ctx.createAnalyser();
+    analyserR.fftSize = 2048;
+    splitter.connect(analyserL, 0);
+    splitter.connect(analyserR, 1);
     var lat = 0;
     if (typeof ctx.outputLatency === "number") lat += ctx.outputLatency;
     if (typeof ctx.baseLatency === "number") lat += ctx.baseLatency;
@@ -364,9 +405,8 @@ function start() {
     stateText.textContent = "再生中";
     startBtn.textContent = "停止";
     startBtn.classList.add("on");
-    peakDb = -Infinity;
     refreshDevices();
-    drawFrame(new Float32Array(analyser.fftSize));
+    drawFrame(new Float32Array(analyserL.fftSize), new Float32Array(analyserR.fftSize));
   }).catch(function (e) {
     if (ctx) { ctx.close(); ctx = null; }
     if (e && e.name === "NotAllowedError") {
