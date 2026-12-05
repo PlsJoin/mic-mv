@@ -2,107 +2,430 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Video Editor</title>
-<link rel="manifest" href="manifest.json">
-<link rel="stylesheet" href="style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>マイクモニター</title>
 <style>
-  #home { max-width: 880px; margin: 0 auto; padding: 40px 20px 64px; }
-  #homeLogo { font-size: 30px; display: flex; align-items: center; gap: 12px; }
-  #homeLogo::before { content: ""; width: 18px; height: 18px; background: #00d0b0; flex-shrink: 0; font-weight: 800; letter-spacing: .1em; color: #fff; }
-  #homeLogo span { color: #00d0b0; }
-  #homeSub { color: #999; margin-top: 8px; line-height: 1.7; }
-  #installBtn { display: none; margin-top: 20px; font-size: 15px; padding: 12px 24px; border-radius: 2px; }
-  #newBtn { margin-top: 20px; font-size: 15px; padding: 12px 24px; border-radius: 2px; }
-  .home-head { margin-top: 40px; font-size: 13px; color: #aaa; letter-spacing: .08em; border-bottom: 1px solid #2e2e2e; padding-bottom: 8px; }
-  #projGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; margin-top: 16px; }
-  .proj-card { background: #1e1e1e; border: 1px solid #333; border-radius: 0; padding: 16px; }
-  .proj-card .nm { font-size: 15px; font-weight: 600; word-break: break-all; }
-  .proj-card .dt { color: #888; font-size: 12px; margin-top: 6px; }
-  .proj-card .ops { display: flex; gap: 6px; margin-top: 12px; }
-  #emptyMsg { color: #777; margin-top: 16px; }
-  #repoLink { color: #888; font-size: 12px; margin-top: 28px; display: inline-block; }
+  * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
+  body {
+    background: #101114;
+    color: #e8e9eb;
+    font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
+    padding: 24px 16px 40px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header {
+    border-bottom: 2px solid #0d99ff;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
+  .ver { font-size: 11px; color: #8a8f98; }
+  .panel {
+    border: 1px solid #2c2f36;
+    background: #16181d;
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+  .label { font-size: 11px; color: #8a8f98; margin-bottom: 8px; letter-spacing: 0.08em; }
+  select {
+    width: 100%;
+    background: #101114;
+    color: #e8e9eb;
+    border: 1px solid #2c2f36;
+    padding: 10px;
+    font-size: 14px;
+    margin-bottom: 16px;
+  }
+  #startBtn {
+    width: 100%;
+    padding: 16px;
+    font-size: 18px;
+    font-weight: 700;
+    background: #e8e9eb;
+    color: #101114;
+    border: 1px solid #e8e9eb;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+    margin-bottom: 20px;
+  }
+  #startBtn.on {
+    background: #101114;
+    color: #ff5252;
+    border-color: #ff5252;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: #0d99ff;
+    height: 32px;
+    cursor: pointer;
+  }
+  .gainRow { display: flex; align-items: baseline; justify-content: space-between; }
+  #gainText { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #gainText small { font-size: 12px; color: #8a8f98; font-weight: 400; }
+  .meters { display: flex; gap: 24px; justify-content: center; }
+  .ch { display: flex; flex-direction: column; align-items: center; }
+  .chBody { display: flex; gap: 6px; }
+  .scale {
+    position: relative;
+    width: 28px;
+    height: 200px;
+    font-size: 10px;
+    color: #8a8f98;
+    font-variant-numeric: tabular-nums;
+  }
+  .scale span { position: absolute; right: 0; transform: translateY(50%); }
+  .vOuter {
+    position: relative;
+    width: 34px;
+    height: 200px;
+    border: 1px solid #2c2f36;
+    background: #101114;
+    overflow: hidden;
+  }
+  .vBar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 0%;
+    background: #3fb950;
+  }
+  .vPeak {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: #e8e9eb;
+    bottom: 0%;
+    display: none;
+  }
+  .chName { font-size: 12px; color: #8a8f98; margin-top: 8px; letter-spacing: 0.1em; }
+  .chDb { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chDb small { font-size: 11px; color: #8a8f98; font-weight: 400; }
+  .chPeak { font-size: 11px; color: #8a8f98; font-variant-numeric: tabular-nums; }
+  #wave {
+    width: 100%;
+    height: 110px;
+    display: block;
+    background: #101114;
+    border: 1px solid #2c2f36;
+  }
+  .stats { display: flex; gap: 24px; }
+  .stat .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .stat .num small { font-size: 11px; color: #8a8f98; font-weight: 400; }
+  .note { font-size: 12px; color: #8a8f98; line-height: 1.7; }
+  .note b { color: #ffcf5c; font-weight: 700; }
+  #err {
+    display: none;
+    border: 1px solid #ff5252;
+    color: #ff8a8a;
+    padding: 12px;
+    font-size: 13px;
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
 </style>
 </head>
 <body>
-<div id="home">
-  <div id="homeLogo">VIDEO <span>EDITOR</span></div>
-  <div id="homeSub">ナレーション付き動画編集。VOICEVOX連携でセリフ合成、タイムライン編集、MP4書き出し。</div>
-  <button class="btn primary" id="installBtn">アプリをインストール</button>
-  <button class="btn primary" id="newBtn">＋ 新規プロジェクト</button>
+<div class="wrap">
+  <header>
+    <h1>マイクモニター</h1>
+    <span class="ver">v1.5</span>
+  </header>
 
-  <div class="home-head">プロジェクト</div>
-  <div id="projGrid"></div>
-  <div id="emptyMsg">まだプロジェクトがありません</div>
+  <div id="err"></div>
 
-  <a id="repoLink" href="https://github.com/PlsJoin/video-editor" target="_blank" rel="noopener">PCアプリ版（Electron）のソースは GitHub にあります</a>
+  <div class="panel">
+    <div class="label">マイク</div>
+    <select id="micSel"><option value="">既定のマイク</option></select>
+    <button id="startBtn">開始</button>
+    <div class="gainRow">
+      <div class="label" style="margin:0;">音量ブースト</div>
+      <div id="gainText">100 <small>%</small></div>
+    </div>
+    <input type="range" id="gain" min="0" max="1200" value="100" step="10">
+  </div>
+
+  <div class="panel">
+    <div class="label">レベル</div>
+    <div class="meters">
+      <div class="ch">
+        <div class="chBody">
+          <div class="scale" id="scaleL"></div>
+          <div class="vOuter"><div class="vBar" id="barL"></div><div class="vPeak" id="peakL"></div></div>
+        </div>
+        <div class="chName">L</div>
+        <div class="chDb"><span id="dbL">--</span> <small>dB</small></div>
+        <div class="chPeak">ピーク <span id="dbPeakL">--</span></div>
+      </div>
+      <div class="ch">
+        <div class="chBody">
+          <div class="vOuter"><div class="vBar" id="barR"></div><div class="vPeak" id="peakR"></div></div>
+          <div class="scale" id="scaleR"></div>
+        </div>
+        <div class="chName">R</div>
+        <div class="chDb"><span id="dbR">--</span> <small>dB</small></div>
+        <div class="chPeak">ピーク <span id="dbPeakR">--</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="label">波形</div>
+    <canvas id="wave" width="520" height="110"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat">
+        <div class="label">遅延（目安）</div>
+        <div class="num"><span id="latText">--</span> <small>ms</small></div>
+      </div>
+      <div class="stat">
+        <div class="label">状態</div>
+        <div class="num" id="stateText" style="font-size:16px; padding-top:6px;">停止中</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="note">
+    マイクとスピーカーが近いと <b>ハウリング（キーンという音）</b> が起きます。音量は少しずつ上げてください。ヘッドホン使用がおすすめです。音声は外部に送信されません（ブラウザ内だけで処理されます）。
+  </p>
 </div>
 
 <script>
-const KEY = "video-editor-projects-v1";
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
-function listProjects() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
-function saveProjects(list) { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) {} }
+"use strict";
+var ctx = null, stream = null, gainNode = null, analyserL = null, analyserR = null, rafId = null;
+var startBtn = document.getElementById("startBtn");
+var micSel = document.getElementById("micSel");
+var gainInput = document.getElementById("gain");
+var gainText = document.getElementById("gainText");
+var latText = document.getElementById("latText");
+var stateText = document.getElementById("stateText");
+var errBox = document.getElementById("err");
+var wave = document.getElementById("wave");
+var waveCtx = wave.getContext("2d");
+var ch = {
+  L: { bar: document.getElementById("barL"), peak: document.getElementById("peakL"), db: document.getElementById("dbL"), dbPeak: document.getElementById("dbPeakL"), peakDb: -Infinity, holdUntil: 0 },
+  R: { bar: document.getElementById("barR"), peak: document.getElementById("peakR"), db: document.getElementById("dbR"), dbPeak: document.getElementById("dbPeakR"), peakDb: -Infinity, holdUntil: 0 }
+};
 
-function render() {
-  const list = listProjects();
-  document.getElementById("emptyMsg").style.display = list.length ? "none" : "block";
-  document.getElementById("projGrid").innerHTML = list.map((p) =>
-    `<div class="proj-card">
-      <div class="nm">${esc(p.name)}</div>
-      <div class="dt">${esc(p.updated || "")}</div>
-      <div class="ops">
-        <button class="btn small primary" onclick="openProj('${p.id}')">開く</button>
-        <button class="btn small" onclick="renameProj('${p.id}')">名前変更</button>
-        <button class="btn small danger" onclick="deleteProj('${p.id}')">削除</button>
-      </div>
-    </div>`
-  ).join("");
+(function buildScales() {
+  var marks = [0, -9, -20, -40, -60];
+  ["scaleL", "scaleR"].forEach(function (id) {
+    var el = document.getElementById(id);
+    marks.forEach(function (db) {
+      var s = document.createElement("span");
+      s.textContent = db;
+      s.style.bottom = ((db + 60) / 60 * 100) + "%";
+      el.appendChild(s);
+    });
+  });
+})();
+
+function showErr(msg) {
+  errBox.textContent = msg;
+  errBox.style.display = "block";
 }
-function openProj(id) { location.href = "edit.html?id=" + encodeURIComponent(id); }
-function renameProj(id) {
-  const list = listProjects();
-  const p = list.find((x) => x.id === id);
-  if (!p) return;
-  const name = prompt("プロジェクト名", p.name);
-  if (!name) return;
-  p.name = name;
-  saveProjects(list);
-  render();
-}
-function deleteProj(id) {
-  if (!confirm("このプロジェクトを削除しますか？")) return;
-  saveProjects(listProjects().filter((x) => x.id !== id));
-  try { localStorage.removeItem("video-editor-project:" + id); } catch (e) {}
-  render();
-}
-document.getElementById("newBtn").addEventListener("click", () => {
-  const list = listProjects();
-  const id = uid();
-  const now = new Date();
-  const p = { id, name: "無題のプロジェクト", updated: now.getFullYear() + "/" + (now.getMonth() + 1) + "/" + now.getDate() };
-  list.unshift(p);
-  saveProjects(list);
-  openProj(id);
+function hideErr() { errBox.style.display = "none"; }
+
+gainInput.addEventListener("input", function () {
+  gainText.innerHTML = gainInput.value + " <small>%</small>";
+  if (gainNode && ctx) {
+    gainNode.gain.setTargetAtTime(gainInput.value / 100, ctx.currentTime, 0.01);
+  }
 });
 
-let deferredPrompt = null;
-window.addEventListener("beforeinstallprompt", (e) => {
-  e.preventDefault();
-  deferredPrompt = e;
-  document.getElementById("installBtn").style.display = "inline-block";
-});
-document.getElementById("installBtn").addEventListener("click", async () => {
-  if (!deferredPrompt) return;
-  deferredPrompt.prompt();
-  await deferredPrompt.userChoice;
-  deferredPrompt = null;
-  document.getElementById("installBtn").style.display = "none";
-});
+function refreshDevices() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+  navigator.mediaDevices.enumerateDevices().then(function (devs) {
+    var cur = micSel.value;
+    micSel.innerHTML = "";
+    var opt0 = document.createElement("option");
+    opt0.value = "";
+    opt0.textContent = "既定のマイク";
+    micSel.appendChild(opt0);
+    devs.forEach(function (d) {
+      if (d.kind !== "audioinput") return;
+      var o = document.createElement("option");
+      o.value = d.deviceId;
+      o.textContent = d.label || "マイク";
+      micSel.appendChild(o);
+    });
+    micSel.value = cur;
+  }).catch(function () {});
+}
 
-if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
-render();
+function dbToPct(db) {
+  return Math.min(100, Math.max(0, (db + 60) / 60 * 100));
+}
+function zoneColor(db) {
+  if (db > -9) return "#f85149";
+  if (db > -20) return "#e3b341";
+  return "#3fb950";
+}
+function channelDb(analyser, buf) {
+  analyser.getFloatTimeDomainData(buf);
+  var peak = 0;
+  for (var i = 0; i < buf.length; i++) {
+    var v = Math.abs(buf[i]);
+    if (v > peak) peak = v;
+  }
+  return peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
+}
+function updateChannel(c, db, now) {
+  c.bar.style.height = dbToPct(db) + "%";
+  c.bar.style.background = zoneColor(db);
+  c.db.textContent = db === -Infinity ? "--" : db.toFixed(1);
+  if (db > c.peakDb) {
+    c.peakDb = db;
+    c.holdUntil = now + 1200;
+  } else if (now > c.holdUntil && c.peakDb > -60) {
+    c.peakDb = Math.max(-60, c.peakDb - 0.6);
+  }
+  if (c.peakDb > -60) {
+    c.peak.style.display = "block";
+    c.peak.style.bottom = "calc(" + dbToPct(c.peakDb) + "% - 1px)";
+    c.dbPeak.textContent = c.peakDb.toFixed(1);
+  } else {
+    c.peak.style.display = "none";
+    c.dbPeak.textContent = "--";
+  }
+}
+function drawWaveHalf(analyser, buf, top, height) {
+  analyser.getFloatTimeDomainData(buf);
+  var W = wave.width;
+  var mid = top + height / 2;
+  waveCtx.strokeStyle = "#0d99ff";
+  waveCtx.lineWidth = 2;
+  waveCtx.beginPath();
+  var step = Math.floor(buf.length / W);
+  for (var x = 0; x < W; x++) {
+    var s = buf[x * step] || 0;
+    var y = mid - s * (height / 2 - 2);
+    if (x === 0) waveCtx.moveTo(x, y); else waveCtx.lineTo(x, y);
+  }
+  waveCtx.stroke();
+}
+function drawFrame(bufL, bufR) {
+  if (!analyserL || !analyserR) return;
+  var now = performance.now();
+  updateChannel(ch.L, channelDb(analyserL, bufL), now);
+  updateChannel(ch.R, channelDb(analyserR, bufR), now);
+  var W = wave.width, H = wave.height;
+  waveCtx.fillStyle = "#101114";
+  waveCtx.fillRect(0, 0, W, H);
+  waveCtx.strokeStyle = "#2c2f36";
+  waveCtx.lineWidth = 1;
+  waveCtx.beginPath();
+  waveCtx.moveTo(0, H / 4); waveCtx.lineTo(W, H / 4);
+  waveCtx.moveTo(0, H * 3 / 4); waveCtx.lineTo(W, H * 3 / 4);
+  waveCtx.moveTo(0, H / 2); waveCtx.lineTo(W, H / 2);
+  waveCtx.stroke();
+  waveCtx.fillStyle = "#8a8f98";
+  waveCtx.font = "10px sans-serif";
+  waveCtx.fillText("L", 4, 12);
+  waveCtx.fillText("R", 4, H / 2 + 12);
+  drawWaveHalf(analyserL, bufL, 0, H / 2);
+  drawWaveHalf(analyserR, bufR, H / 2, H / 2);
+  rafId = requestAnimationFrame(function () { drawFrame(bufL, bufR); });
+}
+
+function stop() {
+  if (rafId) cancelAnimationFrame(rafId);
+  rafId = null;
+  if (stream) {
+    stream.getTracks().forEach(function (t) { t.stop(); });
+    stream = null;
+  }
+  if (ctx) {
+    ctx.close();
+    ctx = null;
+  }
+  gainNode = null;
+  analyserL = null;
+  analyserR = null;
+  startBtn.textContent = "開始";
+  startBtn.classList.remove("on");
+  stateText.textContent = "停止中";
+  latText.textContent = "--";
+  ["L", "R"].forEach(function (k) {
+    ch[k].peakDb = -Infinity;
+    ch[k].bar.style.height = "0%";
+    ch[k].peak.style.display = "none";
+    ch[k].db.textContent = "--";
+    ch[k].dbPeak.textContent = "--";
+  });
+  waveCtx.fillStyle = "#101114";
+  waveCtx.fillRect(0, 0, wave.width, wave.height);
+}
+
+function start() {
+  hideErr();
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    showErr("このブラウザはマイク入力に対応していません。Chrome / Edge で開いてください。");
+    return;
+  }
+  ctx = new AC({ latencyHint: "interactive" });
+  if (ctx.state === "suspended") ctx.resume();
+  var constraints = { audio: true };
+  if (micSel.value) constraints = { audio: { deviceId: { exact: micSel.value } } };
+  navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
+    stream = s;
+    var track = s.getAudioTracks()[0];
+    if (track && track.muted) {
+      showErr("マイクがミュート状態で届いています。Windowsのサウンド設定でこのマイクが有効か確認してください。");
+    }
+    if (track) {
+      track.addEventListener("mute", function () { showErr("マイクがミュートされました。"); });
+      track.addEventListener("unmute", function () { hideErr(); });
+    }
+    var src = ctx.createMediaStreamSource(s);
+    gainNode = ctx.createGain();
+    gainNode.gain.value = gainInput.value / 100;
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -6;
+    comp.ratio.value = 12;
+    gainNode.connect(comp);
+    comp.connect(ctx.destination);
+    var splitter = ctx.createChannelSplitter(2);
+    comp.connect(splitter);
+    analyserL = ctx.createAnalyser();
+    analyserL.fftSize = 2048;
+    analyserR = ctx.createAnalyser();
+    analyserR.fftSize = 2048;
+    splitter.connect(analyserL, 0);
+    splitter.connect(analyserR, 1);
+    var lat = 0;
+    if (typeof ctx.outputLatency === "number") lat += ctx.outputLatency;
+    if (typeof ctx.baseLatency === "number") lat += ctx.baseLatency;
+    latText.textContent = lat > 0 ? Math.round(lat * 1000) : "--";
+    stateText.textContent = "再生中";
+    startBtn.textContent = "停止";
+    startBtn.classList.add("on");
+    refreshDevices();
+    drawFrame(new Float32Array(analyserL.fftSize), new Float32Array(analyserR.fftSize));
+  }).catch(function (e) {
+    if (ctx) { ctx.close(); ctx = null; }
+    if (e && e.name === "NotAllowedError") {
+      showErr("マイクの使用が許可されませんでした。アドレスバーの左側のアイコンから、マイクを「許可」にしてください。");
+    } else {
+      showErr("マイクを開始できませんでした：" + (e && e.message ? e.message : e));
+    }
+  });
+}
+
+startBtn.addEventListener("click", function () {
+  if (ctx) { stop(); } else { start(); }
+});
+micSel.addEventListener("change", function () {
+  if (ctx) { stop(); start(); }
+});
+refreshDevices();
 </script>
 </body>
 </html>
