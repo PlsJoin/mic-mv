@@ -133,7 +133,7 @@
 <div class="wrap">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v1.3</span>
+    <span class="ver">v1.4</span>
   </header>
 
   <div id="err"></div>
@@ -395,9 +395,13 @@ function start() {
     var src = ctx.createMediaStreamSource(s);
     gainNode = ctx.createGain();
     gainNode.gain.value = gainInput.value / 100;
-    gainNode.connect(ctx.destination);
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -6;
+    comp.ratio.value = 12;
+    gainNode.connect(comp);
+    comp.connect(ctx.destination);
     var splitter = ctx.createChannelSplitter(2);
-    gainNode.connect(splitter);
+    comp.connect(splitter);
     analyserL = ctx.createAnalyser();
     analyserL.fftSize = 2048;
     analyserR = ctx.createAnalyser();
