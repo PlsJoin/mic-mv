@@ -133,7 +133,7 @@
 <div class="wrap">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v1.5</span>
+    <span class="ver">v1.6</span>
   </header>
 
   <div id="err"></div>
@@ -188,6 +188,10 @@
         <div class="label">状態</div>
         <div class="num" id="stateText" style="font-size:16px; padding-top:6px;">停止中</div>
       </div>
+      <div class="stat">
+        <div class="label">マイクのレート</div>
+        <div class="num"><span id="rateText">--</span> <small>Hz</small></div>
+      </div>
     </div>
   </div>
 
@@ -204,6 +208,7 @@ var micSel = document.getElementById("micSel");
 var gainInput = document.getElementById("gain");
 var gainText = document.getElementById("gainText");
 var latText = document.getElementById("latText");
+var rateText = document.getElementById("rateText");
 var stateText = document.getElementById("stateText");
 var errBox = document.getElementById("err");
 var wave = document.getElementById("wave");
@@ -352,6 +357,7 @@ function stop() {
   startBtn.classList.remove("on");
   stateText.textContent = "停止中";
   latText.textContent = "--";
+  rateText.textContent = "--";
   ["L", "R"].forEach(function (k) {
     ch[k].peakDb = -Infinity;
     ch[k].bar.style.height = "0%";
@@ -370,13 +376,13 @@ function start() {
     showErr("このブラウザはマイク入力に対応していません。Chrome / Edge で開いてください。");
     return;
   }
-  ctx = new AC({ latencyHint: "interactive" });
-  if (ctx.state === "suspended") ctx.resume();
   var constraints = { audio: true };
   if (micSel.value) constraints = { audio: { deviceId: { exact: micSel.value } } };
   navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
     stream = s;
     var track = s.getAudioTracks()[0];
+    var settings = (track && track.getSettings) ? track.getSettings() : {};
+    rateText.textContent = settings.sampleRate ? settings.sampleRate : "--";
     if (track && track.muted) {
       showErr("マイクがミュート状態で届いています。Windowsのサウンド設定でこのマイクが有効か確認してください。");
     }
@@ -384,6 +390,12 @@ function start() {
       track.addEventListener("mute", function () { showErr("マイクがミュートされました。"); });
       track.addEventListener("unmute", function () { hideErr(); });
     }
+    try {
+      ctx = settings.sampleRate ? new AC({ latencyHint: "interactive", sampleRate: settings.sampleRate }) : new AC({ latencyHint: "interactive" });
+    } catch (e) {
+      ctx = new AC({ latencyHint: "interactive" });
+    }
+    if (ctx.state === "suspended") ctx.resume();
     var src = ctx.createMediaStreamSource(s);
     gainNode = ctx.createGain();
     gainNode.gain.value = gainInput.value / 100;
@@ -410,7 +422,6 @@ function start() {
     refreshDevices();
     drawFrame(new Float32Array(analyserL.fftSize), new Float32Array(analyserR.fftSize));
   }).catch(function (e) {
-    if (ctx) { ctx.close(); ctx = null; }
     if (e && e.name === "NotAllowedError") {
       showErr("マイクの使用が許可されませんでした。アドレスバーの左側のアイコンから、マイクを「許可」にしてください。");
     } else {
