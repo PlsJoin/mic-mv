@@ -133,7 +133,7 @@
 <div class="wrap">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v1.2</span>
+    <span class="ver">v1.3</span>
   </header>
 
   <div id="err"></div>
@@ -378,14 +378,20 @@ function start() {
   if (ctx.state === "suspended") ctx.resume();
   var constraints = {
     audio: {
-      echoCancellation: false,
-      noiseSuppression: false,
-      autoGainControl: false
+      channelCount: { ideal: 2 }
     }
   };
   if (micSel.value) constraints.audio.deviceId = { exact: micSel.value };
   navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
     stream = s;
+    var track = s.getAudioTracks()[0];
+    if (track && track.muted) {
+      showErr("マイクがミュート状態で届いています。Windowsのサウンド設定でこのマイクが有効か確認してください。");
+    }
+    if (track) {
+      track.addEventListener("mute", function () { showErr("マイクがミュートされました。"); });
+      track.addEventListener("unmute", function () { hideErr(); });
+    }
     var src = ctx.createMediaStreamSource(s);
     gainNode = ctx.createGain();
     gainNode.gain.value = gainInput.value / 100;
