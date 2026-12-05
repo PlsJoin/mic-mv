@@ -6,63 +6,50 @@
 <title>マイクモニター</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; border-radius: 0; }
-  html, body { height: 100%; }
   body {
     background: #101114;
     color: #e8e9eb;
     font-family: "Segoe UI", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", sans-serif;
-    height: 100dvh;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    padding: 16px;
+    padding: 24px 16px 40px;
   }
+  .wrap { max-width: 560px; margin: 0 auto; }
   header {
     border-bottom: 2px solid #0d99ff;
-    padding-bottom: 8px;
-    margin-bottom: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 24px;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    flex: none;
   }
-  h1 { font-size: 18px; font-weight: 700; letter-spacing: 0.04em; }
+  h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; }
   .ver { font-size: 11px; color: #8a8f98; }
-  main {
-    flex: 1;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 330px 1fr;
-    gap: 16px;
-  }
-  .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
   .panel {
     border: 1px solid #2c2f36;
     background: #16181d;
-    padding: 14px;
+    padding: 16px;
+    margin-bottom: 16px;
   }
-  .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .label { font-size: 11px; color: #8a8f98; margin-bottom: 8px; letter-spacing: 0.08em; }
   select {
     width: 100%;
     background: #101114;
     color: #e8e9eb;
     border: 1px solid #2c2f36;
-    padding: 9px;
+    padding: 10px;
     font-size: 14px;
-    margin-bottom: 12px;
+    margin-bottom: 16px;
   }
   #startBtn {
     width: 100%;
-    padding: 14px;
-    font-size: 17px;
+    padding: 16px;
+    font-size: 18px;
     font-weight: 700;
     background: #e8e9eb;
     color: #101114;
     border: 1px solid #e8e9eb;
     cursor: pointer;
     letter-spacing: 0.1em;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
   }
   #startBtn.on {
     background: #101114;
@@ -72,19 +59,19 @@
   input[type="range"] {
     width: 100%;
     accent-color: #0d99ff;
-    height: 28px;
+    height: 32px;
     cursor: pointer;
   }
   .gainRow { display: flex; align-items: baseline; justify-content: space-between; }
-  #gainText { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #gainText { font-size: 28px; font-weight: 700; font-variant-numeric: tabular-nums; }
   #gainText small { font-size: 12px; color: #8a8f98; font-weight: 400; }
-  .meters { flex: 1; min-height: 0; display: flex; gap: 32px; justify-content: center; }
-  .ch { display: flex; flex-direction: column; align-items: center; min-height: 0; }
-  .chBody { flex: 1; min-height: 0; display: flex; gap: 6px; }
+  .meters { display: flex; gap: 24px; justify-content: center; }
+  .ch { display: flex; flex-direction: column; align-items: center; }
+  .chBody { display: flex; gap: 6px; }
   .scale {
     position: relative;
     width: 28px;
-    height: 100%;
+    height: 200px;
     font-size: 10px;
     color: #8a8f98;
     font-variant-numeric: tabular-nums;
@@ -92,8 +79,8 @@
   .scale span { position: absolute; right: 0; transform: translateY(50%); }
   .vOuter {
     position: relative;
-    width: 38px;
-    height: 100%;
+    width: 34px;
+    height: 200px;
     border: 1px solid #2c2f36;
     background: #101114;
     overflow: hidden;
@@ -121,18 +108,16 @@
   .chPeak { font-size: 11px; color: #8a8f98; font-variant-numeric: tabular-nums; }
   #wave {
     width: 100%;
-    height: 100%;
+    height: 110px;
     display: block;
     background: #101114;
     border: 1px solid #2c2f36;
   }
-  .wavePanel { height: 130px; flex: none; display: flex; flex-direction: column; }
-  .wavePanel .waveWrap { flex: 1; min-height: 0; }
   #recBtn {
     width: 100%;
-    padding: 11px;
-    margin-top: 10px;
-    font-size: 14px;
+    padding: 12px;
+    margin-top: 12px;
+    font-size: 15px;
     font-weight: 700;
     background: #101114;
     color: #e8e9eb;
@@ -140,108 +125,106 @@
     cursor: pointer;
     letter-spacing: 0.08em;
   }
-  #recAudio { width: 100%; margin-top: 10px; display: none; }
-  .stats { display: flex; gap: 20px; }
-  .stat .num { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  #recAudio { width: 100%; margin-top: 12px; display: none; }
+  .stats { display: flex; gap: 24px; }
+  .stat .num { font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .stat .num small { font-size: 11px; color: #8a8f98; font-weight: 400; }
-  .note { font-size: 11px; color: #8a8f98; line-height: 1.6; margin-top: 10px; }
+  .note { font-size: 12px; color: #8a8f98; line-height: 1.7; }
   .note b { color: #ffcf5c; font-weight: 700; }
   #err {
     display: none;
     border: 1px solid #ff5252;
     color: #ff8a8a;
-    padding: 10px;
+    padding: 12px;
     font-size: 13px;
     margin-bottom: 16px;
     line-height: 1.6;
-    flex: none;
   }
 </style>
 </head>
 <body>
+<div class="wrap">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v1.9</span>
+    <span class="ver">v1.8</span>
   </header>
 
   <div id="err"></div>
 
-  <main>
-    <div class="col">
-      <div class="panel">
-        <div class="label">マイク</div>
-        <select id="micSel"><option value="">既定のマイク</option></select>
-        <button id="startBtn">開始</button>
-        <div class="gainRow">
-          <div class="label" style="margin:0;">音量ブースト</div>
-          <div id="gainText">100 <small>%</small></div>
-        </div>
-        <input type="range" id="gain" min="0" max="2000" value="100" step="10">
-      </div>
+  <div class="panel">
+    <div class="label">マイク</div>
+    <select id="micSel"><option value="">既定のマイク</option></select>
+    <button id="startBtn">開始</button>
+    <div class="gainRow">
+      <div class="label" style="margin:0;">音量ブースト</div>
+      <div id="gainText">100 <small>%</small></div>
+    </div>
+    <input type="range" id="gain" min="0" max="1200" value="100" step="10">
+  </div>
 
-      <div class="panel">
-        <div class="gainRow">
-          <div class="label" style="margin:0;">録音テスト（3秒）</div>
-        </div>
-        <div id="recState" style="font-size:12px; color:#8a8f98; margin-top:6px;">モニターとは別に録って再生します</div>
-        <button id="recBtn">録音テスト開始</button>
-        <audio id="recAudio" controls></audio>
-      </div>
+  <div class="panel">
+    <div class="gainRow">
+      <div class="label" style="margin:0;">録音テスト（3秒）</div>
+      <div id="recState" style="font-size:12px; color:#8a8f98;">モニターとは別に録って再生します</div>
+    </div>
+    <button id="recBtn">録音テスト開始</button>
+    <audio id="recAudio" controls></audio>
+  </div>
 
-      <div class="panel">
-        <div class="stats">
-          <div class="stat">
-            <div class="label">遅延（目安）</div>
-            <div class="num"><span id="latText">--</span> <small>ms</small></div>
-          </div>
-          <div class="stat">
-            <div class="label">状態</div>
-            <div class="num" id="stateText" style="font-size:15px; padding-top:5px;">停止中</div>
-          </div>
-          <div class="stat">
-            <div class="label">レート</div>
-            <div class="num"><span id="rateText">--</span> <small>Hz</small></div>
-          </div>
+  <div class="panel">
+    <div class="label">レベル</div>
+    <div class="meters">
+      <div class="ch">
+        <div class="chBody">
+          <div class="scale" id="scaleL"></div>
+          <div class="vOuter"><div class="vBar" id="barL"></div><div class="vPeak" id="peakL"></div></div>
         </div>
-        <p class="note">マイクとスピーカーが近いと <b>ハウリング</b> が起きます。音量は少しずつ上げてください。音声は外部に送信されません。</p>
+        <div class="chName">L</div>
+        <div class="chDb"><span id="dbL">--</span> <small>dB</small></div>
+        <div class="chPeak">ピーク <span id="dbPeakL">--</span></div>
+      </div>
+      <div class="ch">
+        <div class="chBody">
+          <div class="vOuter"><div class="vBar" id="barR"></div><div class="vPeak" id="peakR"></div></div>
+          <div class="scale" id="scaleR"></div>
+        </div>
+        <div class="chName">R</div>
+        <div class="chDb"><span id="dbR">--</span> <small>dB</small></div>
+        <div class="chPeak">ピーク <span id="dbPeakR">--</span></div>
       </div>
     </div>
+  </div>
 
-    <div class="col">
-      <div class="panel grow">
-        <div class="label">レベル</div>
-        <div class="meters">
-          <div class="ch">
-            <div class="chBody">
-              <div class="scale" id="scaleL"></div>
-              <div class="vOuter"><div class="vBar" id="barL"></div><div class="vPeak" id="peakL"></div></div>
-            </div>
-            <div class="chName">L</div>
-            <div class="chDb"><span id="dbL">--</span> <small>dB</small></div>
-            <div class="chPeak">ピーク <span id="dbPeakL">--</span></div>
-          </div>
-          <div class="ch">
-            <div class="chBody">
-              <div class="vOuter"><div class="vBar" id="barR"></div><div class="vPeak" id="peakR"></div></div>
-              <div class="scale" id="scaleR"></div>
-            </div>
-            <div class="chName">R</div>
-            <div class="chDb"><span id="dbR">--</span> <small>dB</small></div>
-            <div class="chPeak">ピーク <span id="dbPeakR">--</span></div>
-          </div>
-        </div>
+  <div class="panel">
+    <div class="label">波形</div>
+    <canvas id="wave" width="520" height="110"></canvas>
+  </div>
+
+  <div class="panel">
+    <div class="stats">
+      <div class="stat">
+        <div class="label">遅延（目安）</div>
+        <div class="num"><span id="latText">--</span> <small>ms</small></div>
       </div>
-
-      <div class="panel wavePanel">
-        <div class="label">波形</div>
-        <div class="waveWrap"><canvas id="wave" width="640" height="90"></canvas></div>
+      <div class="stat">
+        <div class="label">状態</div>
+        <div class="num" id="stateText" style="font-size:16px; padding-top:6px;">停止中</div>
+      </div>
+      <div class="stat">
+        <div class="label">マイクのレート</div>
+        <div class="num"><span id="rateText">--</span> <small>Hz</small></div>
       </div>
     </div>
-  </main>
+  </div>
+
+  <p class="note">
+    マイクとスピーカーが近いと <b>ハウリング（キーンという音）</b> が起きます。音量は少しずつ上げてください。ヘッドホン使用がおすすめです。音声は外部に送信されません（ブラウザ内だけで処理されます）。
+  </p>
+</div>
 
 <script>
 "use strict";
-var ctx = null, stream = null, gainNode = null, analyser = null, meterNode = null, rafId = null;
+var ctx = null, stream = null, gainNode = null, analyser = null, rafId = null;
 var startBtn = document.getElementById("startBtn");
 var micSel = document.getElementById("micSel");
 var gainInput = document.getElementById("gain");
@@ -256,7 +239,6 @@ var ch = {
   L: { bar: document.getElementById("barL"), peak: document.getElementById("peakL"), db: document.getElementById("dbL"), dbPeak: document.getElementById("dbPeakL"), peakDb: -Infinity, holdUntil: 0 },
   R: { bar: document.getElementById("barR"), peak: document.getElementById("peakR"), db: document.getElementById("dbR"), dbPeak: document.getElementById("dbPeakR"), peakDb: -Infinity, holdUntil: 0 }
 };
-var workletActive = false;
 
 (function buildScales() {
   var marks = [0, -9, -20, -40, -60];
@@ -312,9 +294,6 @@ function zoneColor(db) {
   if (db > -20) return "#e3b341";
   return "#3fb950";
 }
-function peakToDb(peak) {
-  return peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
-}
 function updateChannel(c, db, now) {
   c.bar.style.height = dbToPct(db) + "%";
   c.bar.style.background = zoneColor(db);
@@ -337,17 +316,15 @@ function updateChannel(c, db, now) {
 function drawFrame(buf) {
   if (!analyser) return;
   analyser.getFloatTimeDomainData(buf);
-  if (!workletActive) {
-    var peak = 0;
-    for (var i = 0; i < buf.length; i++) {
-      var v = Math.abs(buf[i]);
-      if (v > peak) peak = v;
-    }
-    var db = peakToDb(peak);
-    var now = performance.now();
-    updateChannel(ch.L, db, now);
-    updateChannel(ch.R, db, now);
+  var peak = 0;
+  for (var i = 0; i < buf.length; i++) {
+    var v = Math.abs(buf[i]);
+    if (v > peak) peak = v;
   }
+  var db = peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
+  var now = performance.now();
+  updateChannel(ch.L, db, now);
+  updateChannel(ch.R, db, now);
   var W = wave.width, H = wave.height;
   waveCtx.fillStyle = "#101114";
   waveCtx.fillRect(0, 0, W, H);
@@ -370,35 +347,6 @@ function drawFrame(buf) {
   rafId = requestAnimationFrame(function () { drawFrame(buf); });
 }
 
-var WORKLET_CODE = [
-  "class MeterProcessor extends AudioWorkletProcessor {",
-  "  constructor() { super(); this.n = 0; }",
-  "  process(inputs, outputs) {",
-  "    var inp = inputs[0];",
-  "    var out = outputs[0];",
-  "    if (inp && inp.length && out) {",
-  "      for (var c = 0; c < out.length; c++) {",
-  "        var ic = inp[Math.min(c, inp.length - 1)];",
-  "        if (ic && out[c]) out[c].set(ic);",
-  "      }",
-  "      this.n++;",
-  "      if ((this.n & 3) === 0) {",
-  "        var peaks = [];",
-  "        for (var k = 0; k < 2; k++) {",
-  "          var d = inp[Math.min(k, inp.length - 1)];",
-  "          var p = 0;",
-  "          if (d) { for (var i = 0; i < d.length; i++) { var v = Math.abs(d[i]); if (v > p) p = v; } }",
-  "          peaks.push(p);",
-  "        }",
-  "        this.port.postMessage(peaks);",
-  "      }",
-  "    }",
-  "    return true;",
-  "  }",
-  "}",
-  "registerProcessor('meter-processor', MeterProcessor);"
-].join("\n");
-
 function stop() {
   if (rafId) cancelAnimationFrame(rafId);
   rafId = null;
@@ -412,8 +360,6 @@ function stop() {
   }
   gainNode = null;
   analyser = null;
-  meterNode = null;
-  workletActive = false;
   startBtn.textContent = "開始";
   startBtn.classList.remove("on");
   stateText.textContent = "停止中";
@@ -460,50 +406,24 @@ function start() {
     var src = ctx.createMediaStreamSource(s);
     gainNode = ctx.createGain();
     gainNode.gain.value = gainInput.value / 100;
+    var comp = ctx.createDynamicsCompressor();
+    comp.threshold.value = -6;
+    comp.ratio.value = 12;
     analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
     src.connect(gainNode);
+    gainNode.connect(comp);
+    comp.connect(analyser);
     analyser.connect(ctx.destination);
-
-    function finishGraph() {
-      var lat = 0;
-      if (typeof ctx.outputLatency === "number") lat += ctx.outputLatency;
-      if (typeof ctx.baseLatency === "number") lat += ctx.baseLatency;
-      latText.textContent = lat > 0 ? Math.round(lat * 1000) : "--";
-      stateText.textContent = "再生中";
-      startBtn.textContent = "停止";
-      startBtn.classList.add("on");
-      refreshDevices();
-      drawFrame(new Float32Array(analyser.fftSize));
-    }
-
-    if (ctx.audioWorklet && typeof AudioWorkletNode !== "undefined") {
-      var blob = new Blob([WORKLET_CODE], { type: "application/javascript" });
-      var url = URL.createObjectURL(blob);
-      ctx.audioWorklet.addModule(url).then(function () {
-        URL.revokeObjectURL(url);
-        if (!ctx) return;
-        meterNode = new AudioWorkletNode(ctx, "meter-processor", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [2] });
-        meterNode.port.onmessage = function (ev) {
-          var peaks = ev.data || [0, 0];
-          var now = performance.now();
-          updateChannel(ch.L, peakToDb(peaks[0] || 0), now);
-          updateChannel(ch.R, peakToDb(peaks[1] || 0), now);
-        };
-        gainNode.connect(meterNode);
-        meterNode.connect(analyser);
-        workletActive = true;
-        finishGraph();
-      }).catch(function () {
-        URL.revokeObjectURL(url);
-        if (!ctx) return;
-        gainNode.connect(analyser);
-        finishGraph();
-      });
-    } else {
-      gainNode.connect(analyser);
-      finishGraph();
-    }
+    var lat = 0;
+    if (typeof ctx.outputLatency === "number") lat += ctx.outputLatency;
+    if (typeof ctx.baseLatency === "number") lat += ctx.baseLatency;
+    latText.textContent = lat > 0 ? Math.round(lat * 1000) : "--";
+    stateText.textContent = "再生中";
+    startBtn.textContent = "停止";
+    startBtn.classList.add("on");
+    refreshDevices();
+    drawFrame(new Float32Array(analyser.fftSize));
   }).catch(function (e) {
     if (ctx) { ctx.close(); ctx = null; }
     if (e && e.name === "NotAllowedError") {
