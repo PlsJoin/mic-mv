@@ -133,7 +133,7 @@
 <div class="wrap">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v1.4</span>
+    <span class="ver">v1.5</span>
   </header>
 
   <div id="err"></div>
@@ -370,18 +370,10 @@ function start() {
     showErr("このブラウザはマイク入力に対応していません。Chrome / Edge で開いてください。");
     return;
   }
-  try {
-    ctx = new AC({ latencyHint: "interactive", sampleRate: 48000 });
-  } catch (e) {
-    ctx = new AC({ latencyHint: "interactive" });
-  }
+  ctx = new AC({ latencyHint: "interactive" });
   if (ctx.state === "suspended") ctx.resume();
-  var constraints = {
-    audio: {
-      channelCount: { ideal: 2 }
-    }
-  };
-  if (micSel.value) constraints.audio.deviceId = { exact: micSel.value };
+  var constraints = { audio: true };
+  if (micSel.value) constraints = { audio: { deviceId: { exact: micSel.value } } };
   navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
     stream = s;
     var track = s.getAudioTracks()[0];
