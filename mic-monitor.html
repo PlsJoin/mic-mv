@@ -35,7 +35,7 @@
   header {
     border-bottom: 2px solid #0d99ff;
     padding-bottom: 8px;
-    margin-bottom: 16px;
+    margin-bottom: 14px;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
@@ -49,6 +49,7 @@
     display: grid;
     grid-template-columns: 330px 1fr;
     gap: 16px;
+    margin-bottom: 14px;
   }
   .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
   .panel {
@@ -93,56 +94,15 @@
   .gainRow { display: flex; align-items: baseline; justify-content: space-between; }
   #gainText { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; }
   #gainText small { font-size: 12px; color: #8a8f98; font-weight: 400; }
-  .meters { flex: 1; min-height: 0; display: flex; gap: 32px; justify-content: center; }
-  .ch { display: flex; flex-direction: column; align-items: center; min-height: 0; }
-  .chBody { flex: 1; min-height: 0; display: flex; gap: 6px; }
-  .scale {
-    position: relative;
-    width: 28px;
-    height: 100%;
-    font-size: 10px;
-    color: #8a8f98;
-    font-variant-numeric: tabular-nums;
-  }
-  .scale span { position: absolute; right: 0; transform: translateY(50%); }
-  .vOuter {
-    position: relative;
-    width: 38px;
-    height: 100%;
-    border: 1px solid #2c2f36;
-    background: #101114;
-    overflow: hidden;
-  }
-  .vBar {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 0%;
-    background: #3fb950;
-  }
-  .vPeak {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: #e8e9eb;
-    bottom: 0%;
-    display: none;
-  }
-  .chName { font-size: 12px; color: #8a8f98; margin-top: 8px; letter-spacing: 0.1em; }
-  .chDb { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
-  .chDb small { font-size: 11px; color: #8a8f98; font-weight: 400; }
-  .chPeak { font-size: 11px; color: #8a8f98; font-variant-numeric: tabular-nums; }
-  #wave {
-    width: 100%;
-    height: 100%;
-    display: block;
-    background: #101114;
-    border: 1px solid #2c2f36;
-  }
-  .wavePanel { height: 130px; flex: none; display: flex; flex-direction: column; }
-  .wavePanel .waveWrap { flex: 1; min-height: 0; }
+  .meterWrap { flex: 1; min-height: 0; display: flex; gap: 14px; }
+  .meterBox { width: 236px; flex: none; display: flex; flex-direction: column; }
+  #meters { flex: 1; min-height: 0; width: 100%; display: block; background: #101114; border: 1px solid #2c2f36; cursor: pointer; }
+  .meterNums { display: flex; justify-content: space-between; margin-top: 8px; }
+  .chNum { font-size: 19px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .chNum .chTag { font-size: 11px; color: #8a8f98; font-weight: 400; letter-spacing: 0.1em; }
+  .chNum .pk { display: block; font-size: 11px; color: #8a8f98; font-weight: 400; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .waveBox { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #wave { flex: 1; min-height: 0; width: 100%; display: block; background: #101114; border: 1px solid #2c2f36; }
   .fxBtn {
     padding: 5px 16px;
     font-size: 12px;
@@ -154,19 +114,6 @@
     letter-spacing: 0.1em;
   }
   .fxBtn.on { color: #0d99ff; border-color: #0d99ff; }
-  #recBtn {
-    width: 100%;
-    padding: 11px;
-    margin-top: 10px;
-    font-size: 14px;
-    font-weight: 700;
-    background: #101114;
-    color: #e8e9eb;
-    border: 1px solid #2c2f36;
-    cursor: pointer;
-    letter-spacing: 0.08em;
-  }
-  #recAudio { width: 100%; margin-top: 10px; display: none; }
   .stats { display: flex; gap: 20px; }
   .stat .num { font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .stat .num small { font-size: 11px; color: #8a8f98; font-weight: 400; }
@@ -182,13 +129,30 @@
     line-height: 1.6;
     flex: none;
   }
+  #speechPanel { flex: none; }
+  .speechHead { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  .speechHead .label { margin: 0; }
+  #srLang { width: auto; margin: 0; padding: 5px 8px; font-size: 13px; }
+  #srState { font-size: 12px; color: #8a8f98; }
+  #srText {
+    min-height: 52px;
+    border: 1px solid #2c2f36;
+    background: #101114;
+    padding: 10px 12px;
+    font-size: 19px;
+    line-height: 1.5;
+    overflow-y: auto;
+    max-height: 96px;
+  }
+  #srInterim { color: #8a8f98; }
+  #srLangNow { font-size: 11px; color: #8a8f98; margin-top: 6px; letter-spacing: 0.06em; }
 </style>
 </head>
 <body>
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.1</span>
+    <span class="ver">v2.2</span>
   </header>
 
   <div id="err"></div>
@@ -196,7 +160,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.1</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.2</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -218,15 +182,7 @@
           <button id="revBtn" class="fxBtn">OFF</button>
         </div>
         <input type="range" id="revAmt" min="0" max="100" value="50" step="1">
-      </div>
-
-      <div class="panel">
-        <div class="gainRow">
-          <div class="label" style="margin:0;">録音テスト（3秒）</div>
-        </div>
-        <div id="recState" style="font-size:12px; color:#8a8f98; margin-top:6px;">モニターとは別に録って再生します</div>
-        <button id="recBtn">録音テスト開始</button>
-        <audio id="recAudio" controls></audio>
+        <p class="note">エコー・リバーブ・ブーストの設定は自動で保存されます。</p>
       </div>
 
       <div class="panel">
@@ -244,41 +200,43 @@
             <div class="num"><span id="rateText">--</span> <small>Hz</small></div>
           </div>
         </div>
-        <p class="note">マイクとスピーカーが近いと <b>ハウリング</b> が起きます。音量は少しずつ上げてください。音声は外部に送信されません。</p>
+        <p class="note">マイクとスピーカーが近いと <b>ハウリング</b> が起きます。音量は少しずつ上げてください。モニター音声は外部に送信されません（音声認識をONにした時だけ、認識のためにGoogleへ送られます）。</p>
       </div>
     </div>
 
     <div class="col">
       <div class="panel grow">
-        <div class="label">レベル</div>
-        <div class="meters">
-          <div class="ch">
-            <div class="chBody">
-              <div class="scale" id="scaleL"></div>
-              <div class="vOuter"><div class="vBar" id="barL"></div><div class="vPeak" id="peakL"></div></div>
+        <div class="meterWrap">
+          <div class="meterBox">
+            <div class="label">レベル（dBFS）</div>
+            <canvas id="meters" title="クリックでCLIPを消す"></canvas>
+            <div class="meterNums">
+              <div class="chNum"><span class="chTag">L</span> <span id="dbL">--</span><span class="pk">PEAK <span id="dbPeakL">--</span></span></div>
+              <div class="chNum" style="text-align:right;"><span class="chTag">R</span> <span id="dbR">--</span><span class="pk">PEAK <span id="dbPeakR">--</span></span></div>
             </div>
-            <div class="chName">L</div>
-            <div class="chDb"><span id="dbL">--</span> <small>dB</small></div>
-            <div class="chPeak">ピーク <span id="dbPeakL">--</span></div>
           </div>
-          <div class="ch">
-            <div class="chBody">
-              <div class="vOuter"><div class="vBar" id="barR"></div><div class="vPeak" id="peakR"></div></div>
-              <div class="scale" id="scaleR"></div>
-            </div>
-            <div class="chName">R</div>
-            <div class="chDb"><span id="dbR">--</span> <small>dB</small></div>
-            <div class="chPeak">ピーク <span id="dbPeakR">--</span></div>
+          <div class="waveBox">
+            <div class="label">波形</div>
+            <canvas id="wave"></canvas>
           </div>
         </div>
       </div>
-
-      <div class="panel wavePanel">
-        <div class="label">波形</div>
-        <div class="waveWrap"><canvas id="wave" width="640" height="90"></canvas></div>
-      </div>
     </div>
   </main>
+
+  <div class="panel" id="speechPanel">
+    <div class="speechHead">
+      <div class="label">音声認識（話した言葉を文字で表示）</div>
+      <select id="srLang">
+        <option value="ja-JP">日本語</option>
+        <option value="en-US">English</option>
+      </select>
+      <button id="srBtn" class="fxBtn">開始</button>
+      <span id="srState">停止中</span>
+    </div>
+    <div id="srText"><span id="srFinal"></span><span id="srInterim"></span></div>
+    <div id="srLangNow">認識する言語：日本語</div>
+  </div>
 </div>
 
 <script>
@@ -300,24 +258,44 @@ var stateText = document.getElementById("stateText");
 var errBox = document.getElementById("err");
 var wave = document.getElementById("wave");
 var waveCtx = wave.getContext("2d");
+var metersCv = document.getElementById("meters");
+var metersCtx = metersCv.getContext("2d");
 var ch = {
-  L: { bar: document.getElementById("barL"), peak: document.getElementById("peakL"), db: document.getElementById("dbL"), dbPeak: document.getElementById("dbPeakL"), peakDb: -Infinity, holdUntil: 0 },
-  R: { bar: document.getElementById("barR"), peak: document.getElementById("peakR"), db: document.getElementById("dbR"), dbPeak: document.getElementById("dbPeakR"), peakDb: -Infinity, holdUntil: 0 }
+  L: { db: document.getElementById("dbL"), dbPeak: document.getElementById("dbPeakL"), peakDb: -Infinity, holdUntil: 0, dispDb: -Infinity, clip: false, lastT: 0 },
+  R: { db: document.getElementById("dbR"), dbPeak: document.getElementById("dbPeakR"), peakDb: -Infinity, holdUntil: 0, dispDb: -Infinity, clip: false, lastT: 0 }
 };
 var workletActive = false;
 
-(function buildScales() {
-  var marks = [0, -9, -20, -40, -60];
-  ["scaleL", "scaleR"].forEach(function (id) {
-    var el = document.getElementById(id);
-    marks.forEach(function (db) {
-      var s = document.createElement("span");
-      s.textContent = db;
-      s.style.bottom = ((db + 60) / 60 * 100) + "%";
-      el.appendChild(s);
-    });
-  });
-})();
+var SET_KEY = "micmon-settings-v1";
+function saveSettings() {
+  try {
+    localStorage.setItem(SET_KEY, JSON.stringify({
+      gain: gainInput.value,
+      echoOn: echoOn, echoAmt: echoAmt.value,
+      revOn: revOn, revAmt: revAmt.value,
+      lang: document.getElementById("srLang").value
+    }));
+  } catch (e) {}
+}
+function loadSettings() {
+  var s = null;
+  try { s = JSON.parse(localStorage.getItem(SET_KEY) || "null"); } catch (e) {}
+  if (!s) return;
+  if (s.gain !== undefined) {
+    gainInput.value = s.gain;
+    gainText.innerHTML = gainInput.value + " <small>%</small>";
+  }
+  if (s.echoAmt !== undefined) echoAmt.value = s.echoAmt;
+  if (s.revAmt !== undefined) revAmt.value = s.revAmt;
+  echoOn = !!s.echoOn;
+  revOn = !!s.revOn;
+  echoBtn.textContent = echoOn ? "ON" : "OFF";
+  echoBtn.classList.toggle("on", echoOn);
+  revBtn.textContent = revOn ? "ON" : "OFF";
+  revBtn.classList.toggle("on", revOn);
+  if (s.lang) document.getElementById("srLang").value = s.lang;
+}
+loadSettings();
 
 function showErr(msg) {
   errBox.textContent = msg;
@@ -330,6 +308,7 @@ gainInput.addEventListener("input", function () {
   if (gainNode && ctx) {
     gainNode.gain.setTargetAtTime(gainInput.value / 100, ctx.currentTime, 0.01);
   }
+  saveSettings();
 });
 
 function applyFx() {
@@ -342,15 +321,17 @@ echoBtn.addEventListener("click", function () {
   echoBtn.textContent = echoOn ? "ON" : "OFF";
   echoBtn.classList.toggle("on", echoOn);
   applyFx();
+  saveSettings();
 });
 revBtn.addEventListener("click", function () {
   revOn = !revOn;
   revBtn.textContent = revOn ? "ON" : "OFF";
   revBtn.classList.toggle("on", revOn);
   applyFx();
+  saveSettings();
 });
-echoAmt.addEventListener("input", applyFx);
-revAmt.addEventListener("input", applyFx);
+echoAmt.addEventListener("input", function () { applyFx(); saveSettings(); });
+revAmt.addEventListener("input", function () { applyFx(); saveSettings(); });
 
 function makeImpulse(c, dur, decay) {
   var rate = c.sampleRate;
@@ -397,24 +378,155 @@ function peakToDb(peak) {
   return peak > 0 ? (20 * Math.log10(peak)) : -Infinity;
 }
 function updateChannel(c, db, now) {
-  c.bar.style.height = dbToPct(db) + "%";
-  c.bar.style.background = zoneColor(db);
-  c.db.textContent = db === -Infinity ? "--" : db.toFixed(1);
+  var dt = c.lastT ? Math.min(0.1, (now - c.lastT) / 1000) : 0.016;
+  c.lastT = now;
+  if (db >= c.dispDb) {
+    c.dispDb = db;
+  } else {
+    c.dispDb = Math.max(db, c.dispDb - 21 * dt);
+  }
+  c.db.textContent = c.dispDb === -Infinity || c.dispDb <= -59.9 ? "--" : c.dispDb.toFixed(1);
+  if (db >= -0.5) c.clip = true;
   if (db > c.peakDb) {
     c.peakDb = db;
-    c.holdUntil = now + 1200;
+    c.holdUntil = now + 1500;
   } else if (now > c.holdUntil && c.peakDb > -60) {
-    c.peakDb = Math.max(-60, c.peakDb - 0.6);
+    c.peakDb = Math.max(-60, c.peakDb - 12 * dt);
   }
-  if (c.peakDb > -60) {
-    c.peak.style.display = "block";
-    c.peak.style.bottom = "calc(" + dbToPct(c.peakDb) + "% - 1px)";
-    c.dbPeak.textContent = c.peakDb.toFixed(1);
-  } else {
-    c.peak.style.display = "none";
-    c.dbPeak.textContent = "--";
+  c.dbPeak.textContent = c.peakDb > -60 ? c.peakDb.toFixed(1) : "--";
+}
+metersCv.addEventListener("click", function () {
+  ch.L.clip = false;
+  ch.R.clip = false;
+});
+
+var SCALE_MARKS = [0, -3, -6, -9, -12, -18, -24, -30, -40, -50, -60];
+function fitCanvas(cv) {
+  var w = cv.clientWidth, h = cv.clientHeight;
+  if (w > 0 && h > 0 && (cv.width !== w || cv.height !== h)) {
+    cv.width = w;
+    cv.height = h;
   }
 }
+function drawMeters() {
+  fitCanvas(metersCv);
+  var W = metersCv.width, H = metersCv.height;
+  if (W < 40 || H < 40) return;
+  var g = metersCtx;
+  g.fillStyle = "#101114";
+  g.fillRect(0, 0, W, H);
+  var topPad = 26, botPad = 6;
+  var barTop = topPad, barBot = H - botPad, barH = barBot - barTop;
+  var barW = 36;
+  var lx = 46, rx = W - 46 - barW;
+  function drawChannel(x, c, scaleSide) {
+    if (c.clip) {
+      g.fillStyle = "#f85149";
+      g.fillRect(x, 4, barW, 15);
+      g.fillStyle = "#101114";
+      g.font = "700 9px sans-serif";
+      g.textAlign = "center";
+      g.fillText("CLIP", x + barW / 2, 15);
+    } else {
+      g.strokeStyle = "#2c2f36";
+      g.lineWidth = 1;
+      g.strokeRect(x + 0.5, 4.5, barW - 1, 14);
+      g.fillStyle = "#4a4f58";
+      g.font = "700 9px sans-serif";
+      g.textAlign = "center";
+      g.fillText("CLIP", x + barW / 2, 15);
+    }
+    g.strokeStyle = "#2c2f36";
+    g.strokeRect(x + 0.5, barTop + 0.5, barW - 1, barH - 1);
+    var segH = 5, gap = 3, step = segH + gap;
+    var n = Math.floor(barH / step);
+    for (var i = 0; i < n; i++) {
+      var yBot = barBot - i * step;
+      var yTop = yBot - segH;
+      var segDb = -60 + ((barBot - yTop) / barH) * 60;
+      var col = zoneColor(segDb);
+      var lit = c.dispDb !== -Infinity && c.dispDb >= segDb - (step / barH) * 60;
+      g.globalAlpha = lit ? 1 : 0.13;
+      g.fillStyle = col;
+      g.fillRect(x + 2, yTop, barW - 4, segH);
+    }
+    g.globalAlpha = 1;
+    if (c.peakDb > -60) {
+      var py = barBot - dbToPct(c.peakDb) / 100 * barH;
+      g.fillStyle = "#e8e9eb";
+      g.fillRect(x, py - 1, barW, 2);
+    }
+    g.font = "9px sans-serif";
+    g.fillStyle = "#8a8f98";
+    SCALE_MARKS.forEach(function (db) {
+      var y = barBot - dbToPct(db) / 100 * barH;
+      g.fillStyle = "#3a3e46";
+      if (scaleSide < 0) g.fillRect(x - 5, y, 4, 1); else g.fillRect(x + barW + 1, y, 4, 1);
+      g.fillStyle = "#8a8f98";
+      g.textAlign = scaleSide < 0 ? "right" : "left";
+      g.fillText(String(db), scaleSide < 0 ? x - 8 : x + barW + 8, y + 3);
+    });
+  }
+  drawChannel(lx, ch.L, -1);
+  drawChannel(rx, ch.R, 1);
+}
+
+function drawWave(buf) {
+  fitCanvas(wave);
+  var W = wave.width, H = wave.height;
+  if (W < 20 || H < 20) return;
+  var g = waveCtx;
+  g.fillStyle = "#101114";
+  g.fillRect(0, 0, W, H);
+  g.strokeStyle = "#23262d";
+  g.lineWidth = 1;
+  [0.25, 0.75].forEach(function (f) {
+    g.beginPath();
+    g.moveTo(0, H * f);
+    g.lineTo(W, H * f);
+    g.stroke();
+  });
+  g.strokeStyle = "#2c2f36";
+  g.beginPath();
+  g.moveTo(0, H / 2);
+  g.lineTo(W, H / 2);
+  g.stroke();
+  g.fillStyle = "#565d66";
+  g.font = "9px sans-serif";
+  g.textAlign = "left";
+  g.fillText("+1", 4, 12);
+  g.fillText("0", 4, H / 2 - 4);
+  g.fillText("-1", 4, H - 5);
+  var step = buf.length / W;
+  g.strokeStyle = "#0d99ff";
+  g.lineWidth = 1;
+  g.beginPath();
+  for (var x = 0; x < W; x++) {
+    var i0 = Math.floor(x * step), i1 = Math.max(i0 + 1, Math.floor((x + 1) * step));
+    var mn = 1, mx = -1;
+    for (var i = i0; i < i1 && i < buf.length; i++) {
+      var v = buf[i];
+      if (v < mn) mn = v;
+      if (v > mx) mx = v;
+    }
+    if (mn > mx) { mn = 0; mx = 0; }
+    var y1 = H / 2 - mx * (H / 2 - 3);
+    var y2 = H / 2 - mn * (H / 2 - 3);
+    g.moveTo(x + 0.5, y1);
+    g.lineTo(x + 0.5, Math.max(y2, y1 + 1));
+  }
+  g.stroke();
+  g.strokeStyle = "rgba(13,153,255,0.35)";
+  g.lineWidth = 2;
+  g.beginPath();
+  for (var x2 = 0; x2 < W; x2++) {
+    var s = buf[Math.floor(x2 * step)] || 0;
+    var y = H / 2 - s * (H / 2 - 3);
+    if (x2 === 0) g.moveTo(x2, y); else g.lineTo(x2, y);
+  }
+  g.stroke();
+}
+
 function drawFrame(buf) {
   if (!analyser) return;
   analyser.getFloatTimeDomainData(buf);
@@ -429,25 +541,8 @@ function drawFrame(buf) {
     updateChannel(ch.L, db, now);
     updateChannel(ch.R, db, now);
   }
-  var W = wave.width, H = wave.height;
-  waveCtx.fillStyle = "#101114";
-  waveCtx.fillRect(0, 0, W, H);
-  waveCtx.strokeStyle = "#2c2f36";
-  waveCtx.lineWidth = 1;
-  waveCtx.beginPath();
-  waveCtx.moveTo(0, H / 2);
-  waveCtx.lineTo(W, H / 2);
-  waveCtx.stroke();
-  waveCtx.strokeStyle = "#0d99ff";
-  waveCtx.lineWidth = 2;
-  waveCtx.beginPath();
-  var step = Math.floor(buf.length / W);
-  for (var x = 0; x < W; x++) {
-    var s = buf[x * step] || 0;
-    var y = H / 2 - s * (H / 2 - 2);
-    if (x === 0) waveCtx.moveTo(x, y); else waveCtx.lineTo(x, y);
-  }
-  waveCtx.stroke();
+  drawMeters();
+  drawWave(buf);
   rafId = requestAnimationFrame(function () { drawFrame(buf); });
 }
 
@@ -505,11 +600,12 @@ function stop() {
   rateText.textContent = "--";
   ["L", "R"].forEach(function (k) {
     ch[k].peakDb = -Infinity;
-    ch[k].bar.style.height = "0%";
-    ch[k].peak.style.display = "none";
+    ch[k].dispDb = -Infinity;
+    ch[k].clip = false;
     ch[k].db.textContent = "--";
     ch[k].dbPeak.textContent = "--";
   });
+  drawMeters();
   waveCtx.fillStyle = "#101114";
   waveCtx.fillRect(0, 0, wave.width, wave.height);
 }
@@ -628,39 +724,6 @@ function start() {
   });
 }
 
-var recBtn = document.getElementById("recBtn");
-var recAudio = document.getElementById("recAudio");
-var recState = document.getElementById("recState");
-recBtn.addEventListener("click", function () {
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
-    recState.textContent = "このブラウザは録音テストに対応していません";
-    return;
-  }
-  var constraints = { audio: true };
-  if (micSel.value) constraints = { audio: { deviceId: { exact: micSel.value } } };
-  recBtn.disabled = true;
-  recState.textContent = "マイク準備中…";
-  navigator.mediaDevices.getUserMedia(constraints).then(function (s) {
-    var chunks = [];
-    var rec = new MediaRecorder(s);
-    rec.addEventListener("dataavailable", function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); });
-    rec.addEventListener("stop", function () {
-      s.getTracks().forEach(function (t) { t.stop(); });
-      var blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
-      recAudio.src = URL.createObjectURL(blob);
-      recAudio.style.display = "block";
-      recState.textContent = "録音しました。下のプレーヤーで再生できます";
-      recBtn.disabled = false;
-    });
-    rec.start();
-    recState.textContent = "録音中… マイクを叩くか声を出してください（3秒）";
-    setTimeout(function () { if (rec.state !== "inactive") rec.stop(); }, 3000);
-  }).catch(function (e) {
-    recState.textContent = "録音を開始できませんでした：" + (e && e.message ? e.message : e);
-    recBtn.disabled = false;
-  });
-});
-
 startBtn.addEventListener("click", function () {
   if (ctx) { stop(); } else { start(); }
 });
@@ -668,6 +731,88 @@ micSel.addEventListener("change", function () {
   if (ctx) { stop(); start(); }
 });
 refreshDevices();
+drawMeters();
+
+var srBtn = document.getElementById("srBtn");
+var srLang = document.getElementById("srLang");
+var srState = document.getElementById("srState");
+var srFinal = document.getElementById("srFinal");
+var srInterim = document.getElementById("srInterim");
+var srLangNow = document.getElementById("srLangNow");
+var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+var recog = null, srOn = false, srFinalText = "";
+function srLangName() {
+  return srLang.value === "en-US" ? "English" : "日本語";
+}
+function srUpdateLabel() {
+  srLangNow.textContent = "認識する言語：" + srLangName();
+}
+srLang.addEventListener("change", function () {
+  srUpdateLabel();
+  saveSettings();
+  if (srOn) { srStop(); srStart(); }
+});
+function srStart() {
+  if (!SR) {
+    srState.textContent = "このブラウザは音声認識に対応していません（Chromeで開いてください）";
+    return;
+  }
+  recog = new SR();
+  recog.continuous = true;
+  recog.interimResults = true;
+  recog.lang = srLang.value;
+  recog.onresult = function (ev) {
+    var interim = "";
+    for (var i = ev.resultIndex; i < ev.results.length; i++) {
+      var r = ev.results[i];
+      if (r.isFinal) {
+        srFinalText += r[0].transcript;
+      } else {
+        interim += r[0].transcript;
+      }
+    }
+    srFinal.textContent = srFinalText;
+    srInterim.textContent = interim;
+    var box = document.getElementById("srText");
+    box.scrollTop = box.scrollHeight;
+  };
+  recog.onend = function () {
+    if (srOn) {
+      try { recog.start(); } catch (e) {}
+    }
+  };
+  recog.onerror = function (ev) {
+    if (ev.error === "not-allowed" || ev.error === "service-not-allowed") {
+      srOn = false;
+      srBtn.textContent = "開始";
+      srBtn.classList.remove("on");
+      srState.textContent = "マイクの許可が必要です";
+    }
+  };
+  try {
+    recog.start();
+    srOn = true;
+    srBtn.textContent = "停止";
+    srBtn.classList.add("on");
+    srState.textContent = "認識中… 話しかけてください";
+  } catch (e) {}
+}
+function srStop() {
+  srOn = false;
+  if (recog) {
+    recog.onend = null;
+    try { recog.stop(); } catch (e) {}
+    recog = null;
+  }
+  srBtn.textContent = "開始";
+  srBtn.classList.remove("on");
+  srState.textContent = "停止中";
+  srInterim.textContent = "";
+}
+srBtn.addEventListener("click", function () {
+  if (srOn) srStop(); else srStart();
+});
+srUpdateLabel();
 </script>
 </body>
 </html>
