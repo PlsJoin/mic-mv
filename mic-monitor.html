@@ -143,6 +143,17 @@
   }
   .wavePanel { height: 130px; flex: none; display: flex; flex-direction: column; }
   .wavePanel .waveWrap { flex: 1; min-height: 0; }
+  .fxBtn {
+    padding: 5px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    background: #101114;
+    color: #8a8f98;
+    border: 1px solid #2c2f36;
+    cursor: pointer;
+    letter-spacing: 0.1em;
+  }
+  .fxBtn.on { color: #0d99ff; border-color: #0d99ff; }
   #recBtn {
     width: 100%;
     padding: 11px;
@@ -177,7 +188,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.0</span>
+    <span class="ver">v2.1</span>
   </header>
 
   <div id="err"></div>
@@ -185,7 +196,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.0</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.1</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -193,7 +204,20 @@
           <div class="label" style="margin:0;">音量ブースト</div>
           <div id="gainText">100 <small>%</small></div>
         </div>
-        <input type="range" id="gain" min="0" max="2000" value="100" step="10">
+        <input type="range" id="gain" min="0" max="10000" value="100" step="10">
+      </div>
+
+      <div class="panel">
+        <div class="gainRow">
+          <div class="label" style="margin:0;">エコー</div>
+          <button id="echoBtn" class="fxBtn">OFF</button>
+        </div>
+        <input type="range" id="echoAmt" min="0" max="100" value="50" step="1">
+        <div class="gainRow" style="margin-top:10px;">
+          <div class="label" style="margin:0;">リバーブ</div>
+          <button id="revBtn" class="fxBtn">OFF</button>
+        </div>
+        <input type="range" id="revAmt" min="0" max="100" value="50" step="1">
       </div>
 
       <div class="panel">
@@ -260,6 +284,12 @@
 <script>
 "use strict";
 var ctx = null, stream = null, gainNode = null, analyser = null, meterNode = null, rafId = null;
+var limiter = null, echoWet = null, revWet = null;
+var echoOn = false, revOn = false;
+var echoBtn = document.getElementById("echoBtn");
+var revBtn = document.getElementById("revBtn");
+var echoAmt = document.getElementById("echoAmt");
+var revAmt = document.getElementById("revAmt");
 var startBtn = document.getElementById("startBtn");
 var micSel = document.getElementById("micSel");
 var gainInput = document.getElementById("gain");
@@ -301,6 +331,39 @@ gainInput.addEventListener("input", function () {
     gainNode.gain.setTargetAtTime(gainInput.value / 100, ctx.currentTime, 0.01);
   }
 });
+
+function applyFx() {
+  if (!ctx) return;
+  if (echoWet) echoWet.gain.setTargetAtTime(echoOn ? echoAmt.value / 100 * 0.7 : 0, ctx.currentTime, 0.02);
+  if (revWet) revWet.gain.setTargetAtTime(revOn ? revAmt.value / 100 * 0.9 : 0, ctx.currentTime, 0.02);
+}
+echoBtn.addEventListener("click", function () {
+  echoOn = !echoOn;
+  echoBtn.textContent = echoOn ? "ON" : "OFF";
+  echoBtn.classList.toggle("on", echoOn);
+  applyFx();
+});
+revBtn.addEventListener("click", function () {
+  revOn = !revOn;
+  revBtn.textContent = revOn ? "ON" : "OFF";
+  revBtn.classList.toggle("on", revOn);
+  applyFx();
+});
+echoAmt.addEventListener("input", applyFx);
+revAmt.addEventListener("input", applyFx);
+
+function makeImpulse(c, dur, decay) {
+  var rate = c.sampleRate;
+  var len = Math.floor(rate * dur);
+  var buf = c.createBuffer(2, len, rate);
+  for (var chI = 0; chI < 2; chI++) {
+    var d = buf.getChannelData(chI);
+    for (var i = 0; i < len; i++) {
+      d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, decay);
+    }
+  }
+  return buf;
+}
 
 function refreshDevices() {
   if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
@@ -431,6 +494,9 @@ function stop() {
   gainNode = null;
   analyser = null;
   meterNode = null;
+  limiter = null;
+  echoWet = null;
+  revWet = null;
   workletActive = false;
   startBtn.textContent = "開始";
   startBtn.classList.remove("on");
@@ -485,7 +551,33 @@ function start() {
     analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
     src.connect(gainNode);
-    analyser.connect(ctx.destination);
+    limiter = ctx.createDynamicsCompressor();
+    limiter.threshold.value = -6;
+    limiter.knee.value = 0;
+    limiter.ratio.value = 20;
+    limiter.attack.value = 0.001;
+    limiter.release.value = 0.2;
+    analyser.connect(limiter);
+    limiter.connect(ctx.destination);
+    var delay = ctx.createDelay(1);
+    delay.delayTime.value = 0.22;
+    var fb = ctx.createGain();
+    fb.gain.value = 0.35;
+    echoWet = ctx.createGain();
+    echoWet.gain.value = 0;
+    gainNode.connect(delay);
+    delay.connect(fb);
+    fb.connect(delay);
+    delay.connect(echoWet);
+    echoWet.connect(limiter);
+    var conv = ctx.createConvolver();
+    conv.buffer = makeImpulse(ctx, 1.8, 2.5);
+    revWet = ctx.createGain();
+    revWet.gain.value = 0;
+    gainNode.connect(conv);
+    conv.connect(revWet);
+    revWet.connect(limiter);
+    applyFx();
 
     function finishGraph() {
       var lat = 0;
