@@ -151,7 +151,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.5</span>
+    <span class="ver">v2.6</span>
   </header>
 
   <div id="err"></div>
@@ -159,7 +159,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.5</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.6</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -634,9 +634,13 @@ function start() {
     return;
   }
   try {
-    ctx = new AC({ latencyHint: 0.003 });
+    ctx = new AC({ latencyHint: lowLat ? 0 : 0.003 });
   } catch (e) {
-    ctx = new AC({ latencyHint: "interactive" });
+    try {
+      ctx = new AC({ latencyHint: 0.003 });
+    } catch (e2) {
+      ctx = new AC({ latencyHint: "interactive" });
+    }
   }
   if (ctx.state === "suspended") ctx.resume();
   var constraints = {
@@ -684,9 +688,9 @@ function start() {
       revWet.connect(dest);
     }
     if (lowLat) {
+      gainNode.connect(ctx.destination);
       gainNode.connect(analyser);
-      analyser.connect(ctx.destination);
-      buildFx(analyser);
+      buildFx(ctx.destination);
       applyFx();
       finishGraph();
       return;
