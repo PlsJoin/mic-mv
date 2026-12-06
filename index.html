@@ -51,7 +51,7 @@
     gap: 16px;
     margin-bottom: 14px;
   }
-  .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; }
   .panel {
     border: 1px solid #2c2f36;
     background: #16181d;
@@ -151,7 +151,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.6</span>
+    <span class="ver">v2.7</span>
   </header>
 
   <div id="err"></div>
@@ -159,7 +159,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.6</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.7</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
