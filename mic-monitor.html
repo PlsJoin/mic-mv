@@ -152,7 +152,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.3</span>
+    <span class="ver">v2.4</span>
   </header>
 
   <div id="err"></div>
@@ -160,7 +160,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.3</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.4</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -610,6 +610,8 @@ function stop() {
   workletActive = false;
   startBtn.textContent = "開始";
   startBtn.classList.remove("on");
+  if (srAuto && srOn) srStop();
+  srAuto = false;
   stateText.textContent = "停止中";
   latText.textContent = "--";
   rateText.textContent = "--";
@@ -705,6 +707,7 @@ function start() {
       startBtn.textContent = "停止";
       startBtn.classList.add("on");
       refreshDevices();
+      if (SR && !srOn) { srAuto = true; srStart(); }
       drawFrame(new Float32Array(analyser.fftSize));
     }
 
@@ -761,7 +764,7 @@ var srFinal = document.getElementById("srFinal");
 var srInterim = document.getElementById("srInterim");
 var srLangNow = document.getElementById("srLangNow");
 var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-var recog = null, srOn = false, srFinalText = "";
+var recog = null, srOn = false, srFinalText = "", srAuto = false;
 function srLangName() {
   return srLang.value === "en-US" ? "English" : "日本語";
 }
@@ -831,6 +834,7 @@ function srStop() {
   srInterim.textContent = "";
 }
 srBtn.addEventListener("click", function () {
+  srAuto = false;
   if (srOn) srStop(); else srStart();
 });
 srUpdateLabel();
