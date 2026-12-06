@@ -48,14 +48,14 @@
     min-height: 0;
     display: grid;
     grid-template-columns: 330px 1fr;
-    gap: 16px;
-    margin-bottom: 14px;
+    gap: 12px;
+    margin-bottom: 12px;
   }
-  .col { display: flex; flex-direction: column; gap: 16px; min-height: 0; overflow-y: auto; }
+  .col { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
   .panel {
     border: 1px solid #2c2f36;
     background: #16181d;
-    padding: 14px;
+    padding: 11px;
   }
   .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .label { font-size: 11px; color: #8a8f98; margin-bottom: 8px; letter-spacing: 0.08em; }
@@ -70,7 +70,7 @@
   }
   #startBtn {
     width: 100%;
-    padding: 14px;
+    padding: 11px;
     font-size: 17px;
     font-weight: 700;
     background: #e8e9eb;
@@ -78,7 +78,7 @@
     border: 1px solid #e8e9eb;
     cursor: pointer;
     letter-spacing: 0.1em;
-    margin-bottom: 16px;
+    margin-bottom: 10px;
   }
   #startBtn.on {
     background: #101114;
@@ -151,7 +151,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.8</span>
+    <span class="ver">v2.9</span>
   </header>
 
   <div id="err"></div>
@@ -159,7 +159,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.8</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.9</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -203,7 +203,7 @@
             <div class="num"><span id="rateText">--</span> <small>Hz</small></div>
           </div>
         </div>
-        <p class="note">マイクとスピーカーが近いと <b>ハウリング</b> が起きます。音量は少しずつ上げてください。モニター音声は外部に送信されません（音声認識をONにした時だけ、認識のためにGoogleへ送られます）。</p>
+
       </div>
     </div>
 
