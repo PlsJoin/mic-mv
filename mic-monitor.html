@@ -135,14 +135,13 @@
   #srLang { width: auto; margin: 0; padding: 5px 8px; font-size: 13px; }
   #srState { font-size: 12px; color: #8a8f98; }
   #srText {
-    min-height: 52px;
+    height: 106px;
     border: 1px solid #2c2f36;
     background: #101114;
     padding: 10px 12px;
     font-size: 19px;
     line-height: 1.5;
     overflow-y: auto;
-    max-height: 96px;
   }
   #srInterim { color: #8a8f98; }
   #srLangNow { font-size: 11px; color: #8a8f98; margin-top: 6px; letter-spacing: 0.06em; }
@@ -152,7 +151,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.4</span>
+    <span class="ver">v2.5</span>
   </header>
 
   <div id="err"></div>
@@ -160,7 +159,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.4</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.5</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -186,7 +185,7 @@
           <div class="label" style="margin:0;">低遅延モード</div>
           <button id="lowLatBtn" class="fxBtn">OFF</button>
         </div>
-        <p class="note">ONにするとエコー・リバーブ・リミッターが切れ、メーターはモノラル表示になります。その代わり遅延が小さくなります。エコー・リバーブ・ブーストの設定は自動で保存されます。</p>
+        <p class="note">ONにするとリミッターが切れ、メーターはモノラル表示になります。エコー・リバーブはそのまま使えます。エコー・リバーブ・ブーストの設定は自動で保存されます。</p>
       </div>
 
       <div class="panel">
@@ -664,9 +663,31 @@ function start() {
     analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
     src.connect(gainNode);
+    function buildFx(dest) {
+      var delay = ctx.createDelay(1);
+      delay.delayTime.value = 0.22;
+      var fb = ctx.createGain();
+      fb.gain.value = 0.35;
+      echoWet = ctx.createGain();
+      echoWet.gain.value = 0;
+      gainNode.connect(delay);
+      delay.connect(fb);
+      fb.connect(delay);
+      delay.connect(echoWet);
+      echoWet.connect(dest);
+      var conv = ctx.createConvolver();
+      conv.buffer = makeImpulse(ctx, 1.8, 2.5);
+      revWet = ctx.createGain();
+      revWet.gain.value = 0;
+      gainNode.connect(conv);
+      conv.connect(revWet);
+      revWet.connect(dest);
+    }
     if (lowLat) {
       gainNode.connect(analyser);
       analyser.connect(ctx.destination);
+      buildFx(analyser);
+      applyFx();
       finishGraph();
       return;
     }
@@ -678,24 +699,7 @@ function start() {
     limiter.release.value = 0.2;
     analyser.connect(limiter);
     limiter.connect(ctx.destination);
-    var delay = ctx.createDelay(1);
-    delay.delayTime.value = 0.22;
-    var fb = ctx.createGain();
-    fb.gain.value = 0.35;
-    echoWet = ctx.createGain();
-    echoWet.gain.value = 0;
-    gainNode.connect(delay);
-    delay.connect(fb);
-    fb.connect(delay);
-    delay.connect(echoWet);
-    echoWet.connect(limiter);
-    var conv = ctx.createConvolver();
-    conv.buffer = makeImpulse(ctx, 1.8, 2.5);
-    revWet = ctx.createGain();
-    revWet.gain.value = 0;
-    gainNode.connect(conv);
-    conv.connect(revWet);
-    revWet.connect(limiter);
+    buildFx(limiter);
     applyFx();
 
     function finishGraph() {
