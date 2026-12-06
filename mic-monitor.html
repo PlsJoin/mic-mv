@@ -152,7 +152,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.2</span>
+    <span class="ver">v2.3</span>
   </header>
 
   <div id="err"></div>
@@ -160,7 +160,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.2</b></div>
+        <div class="verRow"><span>バージョン</span><b>v2.3</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -182,7 +182,11 @@
           <button id="revBtn" class="fxBtn">OFF</button>
         </div>
         <input type="range" id="revAmt" min="0" max="100" value="50" step="1">
-        <p class="note">エコー・リバーブ・ブーストの設定は自動で保存されます。</p>
+        <div class="gainRow" style="margin-top:12px;">
+          <div class="label" style="margin:0;">低遅延モード</div>
+          <button id="lowLatBtn" class="fxBtn">OFF</button>
+        </div>
+        <p class="note">ONにするとエコー・リバーブ・リミッターが切れ、メーターはモノラル表示になります。その代わり遅延が小さくなります。エコー・リバーブ・ブーストの設定は自動で保存されます。</p>
       </div>
 
       <div class="panel">
@@ -243,7 +247,8 @@
 "use strict";
 var ctx = null, stream = null, gainNode = null, analyser = null, meterNode = null, rafId = null;
 var limiter = null, echoWet = null, revWet = null;
-var echoOn = false, revOn = false;
+var echoOn = false, revOn = false, lowLat = false;
+var lowLatBtn = document.getElementById("lowLatBtn");
 var echoBtn = document.getElementById("echoBtn");
 var revBtn = document.getElementById("revBtn");
 var echoAmt = document.getElementById("echoAmt");
@@ -272,7 +277,7 @@ function saveSettings() {
     localStorage.setItem(SET_KEY, JSON.stringify({
       gain: gainInput.value,
       echoOn: echoOn, echoAmt: echoAmt.value,
-      revOn: revOn, revAmt: revAmt.value,
+      revOn: revOn, revAmt: revAmt.value, lowLat: lowLat,
       lang: document.getElementById("srLang").value
     }));
   } catch (e) {}
@@ -293,6 +298,9 @@ function loadSettings() {
   echoBtn.classList.toggle("on", echoOn);
   revBtn.textContent = revOn ? "ON" : "OFF";
   revBtn.classList.toggle("on", revOn);
+  lowLat = !!s.lowLat;
+  lowLatBtn.textContent = lowLat ? "ON" : "OFF";
+  lowLatBtn.classList.toggle("on", lowLat);
   if (s.lang) document.getElementById("srLang").value = s.lang;
 }
 loadSettings();
@@ -332,6 +340,13 @@ revBtn.addEventListener("click", function () {
 });
 echoAmt.addEventListener("input", function () { applyFx(); saveSettings(); });
 revAmt.addEventListener("input", function () { applyFx(); saveSettings(); });
+lowLatBtn.addEventListener("click", function () {
+  lowLat = !lowLat;
+  lowLatBtn.textContent = lowLat ? "ON" : "OFF";
+  lowLatBtn.classList.toggle("on", lowLat);
+  saveSettings();
+  if (ctx) { stop(); start(); }
+});
 
 function makeImpulse(c, dur, decay) {
   var rate = c.sampleRate;
@@ -647,6 +662,12 @@ function start() {
     analyser = ctx.createAnalyser();
     analyser.fftSize = 2048;
     src.connect(gainNode);
+    if (lowLat) {
+      gainNode.connect(analyser);
+      analyser.connect(ctx.destination);
+      finishGraph();
+      return;
+    }
     limiter = ctx.createDynamicsCompressor();
     limiter.threshold.value = -6;
     limiter.knee.value = 0;
