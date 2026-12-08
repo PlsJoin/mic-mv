@@ -151,7 +151,7 @@
 <div id="app">
   <header>
     <h1>マイクモニター</h1>
-    <span class="ver">v2.9</span>
+    <span class="ver">v3.0</span>
   </header>
 
   <div id="err"></div>
@@ -159,7 +159,7 @@
   <main>
     <div class="col">
       <div class="panel">
-        <div class="verRow"><span>バージョン</span><b>v2.9</b></div>
+        <div class="verRow"><span>バージョン</span><b>v3.0</b></div>
         <div class="label">マイク</div>
         <select id="micSel"><option value="">既定のマイク</option></select>
         <button id="startBtn">開始</button>
@@ -212,7 +212,7 @@
         <div class="meterWrap">
           <div class="meterBox">
             <div class="label">レベル（dBFS）</div>
-            <canvas id="meters" title="クリックでCLIPを消す"></canvas>
+            <canvas id="meters"></canvas>
             <div class="meterNums">
               <div class="chNum"><span class="chTag">L</span> <span id="dbL">--</span><span class="pk">PEAK <span id="dbPeakL">--</span></span></div>
               <div class="chNum" style="text-align:right;"><span class="chTag">R</span> <span id="dbR">--</span><span class="pk">PEAK <span id="dbPeakR">--</span></span></div>
@@ -265,8 +265,8 @@ var waveCtx = wave.getContext("2d");
 var metersCv = document.getElementById("meters");
 var metersCtx = metersCv.getContext("2d");
 var ch = {
-  L: { db: document.getElementById("dbL"), dbPeak: document.getElementById("dbPeakL"), peakDb: -Infinity, holdUntil: 0, dispDb: -Infinity, clip: false, lastT: 0 },
-  R: { db: document.getElementById("dbR"), dbPeak: document.getElementById("dbPeakR"), peakDb: -Infinity, holdUntil: 0, dispDb: -Infinity, clip: false, lastT: 0 }
+  L: { db: document.getElementById("dbL"), dbPeak: document.getElementById("dbPeakL"), peakDb: -Infinity, holdUntil: 0, dispDb: -Infinity, lastT: 0 },
+  R: { db: document.getElementById("dbR"), dbPeak: document.getElementById("dbPeakR"), peakDb: -Infinity, holdUntil: 0, dispDb: -Infinity, lastT: 0 }
 };
 var workletActive = false;
 
@@ -400,7 +400,6 @@ function updateChannel(c, db, now) {
     c.dispDb = Math.max(db, c.dispDb - 21 * dt);
   }
   c.db.textContent = c.dispDb === -Infinity || c.dispDb <= -59.9 ? "--" : c.dispDb.toFixed(1);
-  if (db >= -0.5) c.clip = true;
   if (db > c.peakDb) {
     c.peakDb = db;
     c.holdUntil = now + 1500;
@@ -409,11 +408,6 @@ function updateChannel(c, db, now) {
   }
   c.dbPeak.textContent = c.peakDb > -60 ? c.peakDb.toFixed(1) : "--";
 }
-metersCv.addEventListener("click", function () {
-  ch.L.clip = false;
-  ch.R.clip = false;
-});
-
 var SCALE_MARKS = [0, -3, -6, -9, -12, -18, -24, -30, -40, -50, -60];
 function fitCanvas(cv) {
   var w = cv.clientWidth, h = cv.clientHeight;
@@ -429,27 +423,11 @@ function drawMeters() {
   var g = metersCtx;
   g.fillStyle = "#101114";
   g.fillRect(0, 0, W, H);
-  var topPad = 26, botPad = 6;
+  var topPad = 6, botPad = 6;
   var barTop = topPad, barBot = H - botPad, barH = barBot - barTop;
   var barW = 36;
   var lx = 46, rx = W - 46 - barW;
   function drawChannel(x, c, scaleSide) {
-    if (c.clip) {
-      g.fillStyle = "#f85149";
-      g.fillRect(x, 4, barW, 15);
-      g.fillStyle = "#101114";
-      g.font = "700 9px sans-serif";
-      g.textAlign = "center";
-      g.fillText("CLIP", x + barW / 2, 15);
-    } else {
-      g.strokeStyle = "#2c2f36";
-      g.lineWidth = 1;
-      g.strokeRect(x + 0.5, 4.5, barW - 1, 14);
-      g.fillStyle = "#4a4f58";
-      g.font = "700 9px sans-serif";
-      g.textAlign = "center";
-      g.fillText("CLIP", x + barW / 2, 15);
-    }
     g.strokeStyle = "#2c2f36";
     g.strokeRect(x + 0.5, barTop + 0.5, barW - 1, barH - 1);
     var segH = 5, gap = 3, step = segH + gap;
@@ -617,8 +595,7 @@ function stop() {
   ["L", "R"].forEach(function (k) {
     ch[k].peakDb = -Infinity;
     ch[k].dispDb = -Infinity;
-    ch[k].clip = false;
-    ch[k].db.textContent = "--";
+      ch[k].db.textContent = "--";
     ch[k].dbPeak.textContent = "--";
   });
   drawMeters();
@@ -647,7 +624,9 @@ function start() {
     audio: {
       echoCancellation: false,
       noiseSuppression: false,
-      autoGainControl: false
+      autoGainControl: false,
+      sampleRate: { ideal: ctx.sampleRate },
+      latency: { ideal: 0 }
     }
   };
   if (micSel.value) constraints.audio.deviceId = { exact: micSel.value };
